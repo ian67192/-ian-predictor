@@ -3,27 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IAN PREDICTOR V2.1 — Multi-Page XAU & BTC Suite</title>
+<title>IAN PREDICTOR V2.7 — Multi-Page XAU & BTC Suite</title>
 <style>
 *{box-sizing:border-box}
-:root{
-  --bg:#0B1220;--panel:#111827;--card:#1E293B;--border:#334155;
-  --gold:#FBBF24;--gold-dark:#D97706;--green:#22C55E;--red:#EF4444;
-  --teal:#14B8A6;--text:#F8FAFC;--muted:#94A3B8;
-}
+:root{--bg:#0B1220;--panel:#111827;--card:#1E293B;--border:#334155;--gold:#FBBF24;--gold-dark:#D97706;--green:#22C55E;--red:#EF4444;--teal:#14B8A6;--text:#F8FAFC;--muted:#94A3B8}
 body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;margin:0;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font-family:inherit}
-
-/* NEW: LIVE TICKER */
 .ticker{background:#000;border-bottom:1px solid var(--gold);overflow:hidden;white-space:nowrap;padding:6px 0;font-size:12px;font-weight:bold}
 .ticker-inner{display:inline-block;animation:tickerMove 30s linear infinite}
 .ticker-inner span{margin:0 22px}
 .ticker-inner b{color:var(--gold)}
 .up{color:var(--green)} .down{color:var(--red)}
 @keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
-/* HEADER & MULTI-PAGE NAV */
 header{background:var(--panel);padding:12px 18px;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:50}
 .header-top{max-width:1600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand h1{margin:0;color:var(--gold);font-size:22px;letter-spacing:.3px}
@@ -81,10 +73,12 @@ header{background:var(--panel);padding:12px 18px;border-bottom:2px solid var(--g
 .bot-sig-item{background:var(--card);border-radius:12px;padding:14px;border-left:5px solid #64748B;font-size:13px}
 .bot-sig-item.buy{border-left-color:var(--green);background:#0F2A1D;box-shadow:0 0 0 1px #22C55E inset}
 .bot-sig-item.sell{border-left-color:var(--red);background:#2A1212;box-shadow:0 0 0 1px #EF4444 inset}
+.bot-sig-item.wait{border-left-color:#94A3B8;background:#1E293B;box-shadow:0 0 0 1px #475569 inset}
 .bot-sig-top{display:flex;justify-content:space-between;gap:8px;font-weight:bold;margin-bottom:6px;align-items:center}
 .bot-sig-pill{padding:4px 10px;border-radius:999px;font-size:11px;text-transform:uppercase;font-weight:bold}
 .bot-sig-item.buy .bot-sig-pill{background:var(--green);color:#0B1220}
 .bot-sig-item.sell .bot-sig-pill{background:var(--red);color:white}
+.bot-sig-item.wait .bot-sig-pill{background:#475569;color:#F8FAFC}
 .bot-sig-actions{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
 .mini-btn{background:#0B1220;color:var(--gold);border:1px solid #475569;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:bold;cursor:pointer}
 .mini-btn:hover{border-color:var(--gold)}
@@ -118,18 +112,22 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
 .bot-drawer-head{background:var(--card);padding:13px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #374151}
 .bot-drawer-head h4{margin:0;color:var(--gold);font-size:14px}
 .bot-drawer-body{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-</style>
+.bot-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bot-tab{background:#1E293B;color:#E2E8F0;border:1px solid #475569;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer}
+.bot-tab.active{background:var(--gold);color:#0B1220;border-color:var(--gold)}
+.bot-tab.ai-active{background:var(--gold);color:#0B1220;border-color:#FEF08A;box-shadow:0 0 0 2px #FBBF24,0 0 18px rgba(251,191,36,.6)}
+.ai-box{background:#0F172A;border:1px solid var(--gold);border-radius:14px;padding:16px;margin:12px 0}
+.ai-box h3{margin:0 0 8px;color:var(--gold)}
+.ai-line{font-size:14px;line-height:1.6;color:#E2E8F0}
+.ai-meta{font-size:12px;color:#94A3B8;margin-top:8px}
+.act-row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.act-in{background:#0B1220;color:#F8FAFC;border:1px solid #475569;border-radius:8px;padding:5px 9px;font-size:12px;width:190px}</style>
 </head>
 <body>
-
-<div class="ticker"><div class="ticker-inner" id="tickerInner">Loading live prices... • XAUUSD • BTCUSD • EURUSD • GBPUSD • DXY</div></div>
-
+<div class="ticker"><div class="ticker-inner" id="tickerInner">Loading live prices... • XAUUSD • BTCUSD • EUR/USDT</div></div>
 <header>
   <div class="header-top">
-    <div class="brand">
-      <h1>IAN PREDICTOR V2.1</h1>
-      <p>Multi-Page Macro Bias, Session & Execution Suite • XAUUSD & BTCUSD</p>
-    </div>
+    <div class="brand"><h1>IAN PREDICTOR V2.7</h1><p>Multi-Page Macro Bias, Session & Execution Suite • XAUUSD & BTCUSD</p></div>
     <span class="feed-pill"><span id="feedDot" class="feed-dot"></span><span id="feedBadge">Loading...</span></span>
     <div id="clock">Loading countdown...</div>
   </div>
@@ -142,7 +140,6 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
     <button class="nav-tab" data-page="settings">Settings & Data</button>
   </nav>
 </header>
-
 <main class="app-shell">
   <section id="page-calendar" class="page-view active">
     <div class="session-live" id="sessionLive">Loading live session...</div>
@@ -153,15 +150,7 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
         <select id="tzSelectQuick" class="ctrl"><option value="local">TZ: Browser Local</option><option value="Africa/Nairobi">TZ: Nairobi (EAT)</option><option value="America/New_York">TZ: New York (ET)</option><option value="Europe/London">TZ: London</option><option value="UTC">TZ: UTC</option><option value="Asia/Tokyo">TZ: Tokyo</option></select>
       </div>
       <div class="row" id="filters">
-        <button class="pill-btn active" data-f="ALL">ALL</button>
-        <button class="pill-btn" data-f="TODAY">TODAY</button>
-        <button class="pill-btn" data-f="USD">USD ONLY</button>
-        <button class="pill-btn" data-f="EUR">EUR ONLY</button>
-        <button class="pill-btn" data-f="GBP">GBP ONLY</button>
-        <button class="pill-btn" data-f="STRONG">STRONG</button>
-        <button class="pill-btn" data-f="UP">UP / BUY</button>
-        <button class="pill-btn" data-f="DOWN">DOWN / SELL</button>
-        <span id="count" class="sub" style="margin-left:auto">-</span>
+        <button class="pill-btn active" data-f="ALL">ALL</button><button class="pill-btn" data-f="TODAY">TODAY</button><button class="pill-btn" data-f="USD">USD ONLY</button><button class="pill-btn" data-f="EUR">EUR ONLY</button><button class="pill-btn" data-f="GBP">GBP ONLY</button><button class="pill-btn" data-f="STRONG">STRONG</button><button class="pill-btn" data-f="UP">UP / BUY</button><button class="pill-btn" data-f="DOWN">DOWN / SELL</button><span id="count" class="sub" style="margin-left:auto">-</span>
       </div>
     </div>
     <div class="cal-grid">
@@ -169,10 +158,23 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
       <div><h2 class="col-title"><span>THIS WEEK</span><span id="status" class="sub"></span></h2><div id="week"></div></div>
     </div>
   </section>
-
   <section id="page-bot" class="page-view">
     <div class="box">
-      <div class="box-head"><div><h2>IAN SIGNAL BOT — XAUUSD & BTCUSD DESK</h2><div class="sub">Macro USD surprise bias only. Always confirm liquidity sweep or break + retest on M15 before entry.</div></div><button class="pill-btn" id="botRefreshBtn">Refresh Signals</button></div>
+      <div class="box-head"><div><h2>IAN SIGNAL BOT — XAUUSD & BTCUSD DESK</h2><div class="sub">News surprise entries when active, plus normal-market BUY/SELL entries from closed candle EMA or range structure (either rule). Always confirm sweep or break + retest on MT5.</div></div>
+        <div class="row">
+          <select id="candleTfSelect" class="ctrl"><option value="15m">Normal Candles: M15</option><option value="1h">Normal Candles: H1</option></select>
+          <button class="pill-btn" id="botRefreshBtn">Refresh Signals</button>
+        </div>
+      </div>
+      <div class="bot-tabs" id="botTabs">
+        <button class="bot-tab" data-bot="NEWS">NEWS BOT</button><button class="bot-tab" data-bot="TREND">TREND BOT</button><button class="bot-tab" data-bot="SCALP">SCALP BOT</button><button class="bot-tab" data-bot="SESSION">SESSION BOT</button><button class="bot-tab" data-bot="FEAR">FEAR BOT</button><button class="bot-tab ai-active" data-bot="AI">CONFLUENCE BOT</button>
+      </div>
+      <div class="ai-box" id="aiBox">
+        <h3>🤖 CONFLUENCE BOT</h3>
+        <div class="ai-line" id="aiText">Loading rule-based analysis...</div>
+        <div class="ai-meta" id="aiMeta"></div>
+        <div class="row" style="margin-top:12px"><button class="pill-btn active" id="askAiBtn">Refresh Analysis</button><button class="pill-btn" id="aiExplainBtn">Explain This Signal</button></div>
+      </div>
       <div class="row">
         <button class="pill-btn active" data-bot-dir="ALL">ALL DIRECTIONS</button><button class="pill-btn" data-bot-dir="buy">BUY BIAS ONLY</button><button class="pill-btn" data-bot-dir="sell">SELL BIAS ONLY</button><span style="width:12px"></span>
         <button class="pill-btn active" data-bot-pair-filter="ALL">XAU + BTC</button><button class="pill-btn" data-bot-pair-filter="XAUUSD">XAUUSD</button><button class="pill-btn" data-bot-pair-filter="BTCUSD">BTCUSD</button>
@@ -180,7 +182,6 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
     </div>
     <div class="bot-grid" id="botPageGrid"></div>
   </section>
-
   <section id="page-charts" class="page-view">
     <div class="charts-layout">
       <div class="box">
@@ -188,15 +189,13 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
           <div class="row"><select id="tvSymbolSelect" class="ctrl"><option value="OANDA:XAUUSD">OANDA:XAUUSD (Gold)</option><option value="BINANCE:BTCUSDT">BINANCE:BTCUSDT (Bitcoin)</option><option value="OANDA:EURUSD">OANDA:EURUSD</option><option value="OANDA:GBPUSD">OANDA:GBPUSD</option><option value="TVC:DXY">TVC:DXY (Dollar Index)</option></select>
           <select id="tvIntervalSelect" class="ctrl"><option value="5">M5</option><option value="15">M15</option><option value="60">H1</option><option value="240">H4</option><option value="D">D1</option></select>
           <button class="pill-btn" data-chart-h="420">Compact</button><button class="pill-btn active" data-chart-h="560">Standard</button><button class="pill-btn" data-chart-h="740">Tall</button></div>
-        </div>
-        <div class="tv-frame" id="tvWidgetContainer"></div>
+        </div><div class="tv-frame" id="tvWidgetContainer"></div>
       </div>
       <div class="box"><div class="box-head"><div><h3>News Surprise Magnitude Chart</h3><div class="sub" id="chartSummary">Hover any bar to inspect event surprise details</div></div></div>
         <div class="canvas-wrap"><canvas id="surpriseChart" width="1200" height="320"></canvas><div id="chartTip" class="chart-tip"></div></div>
       </div>
     </div>
   </section>
-
   <section id="page-backtest" class="page-view">
     <div class="box">
       <div class="box-head"><div><h2>Backtest Journal & Performance</h2><div class="sub">Grade how price reacted 30–60 minutes after Actual data released on M15</div></div>
@@ -207,7 +206,6 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
       <div id="btList"></div>
     </div>
   </section>
-
   <section id="page-sessions" class="page-view">
     <div class="two-col">
       <div class="box"><div class="box-head"><div><h3>Trading Sessions (Nairobi EAT Reference)</h3><div class="sub">Active preset controls Normal Market structure guidance</div></div><select id="sessionPresetSelect" class="ctrl"><option value="default">Default: Asian / London / NY</option><option value="killzones">Killzones: London & NY Only</option><option value="custom">Custom: My Hours</option></select></div>
@@ -220,121 +218,404 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
       <div class="box"><div class="box-head"><div><h3>Pre-Trade Execution Checklist</h3><div class="sub">Saved automatically in browser storage</div></div><button id="resetChecklistBtn" class="pill-btn">Reset Checks</button></div><div class="checklist" id="checklistContainer"></div></div>
     </div>
   </section>
-
   <section id="page-settings" class="page-view">
     <div class="two-col">
       <div class="box"><h3>Timezone & Alerts</h3>
         <div class="row" style="margin:12px 0"><label class="sub" style="min-width:110px">Display Timezone</label><select id="tzSelect" class="ctrl" style="flex:1"><option value="local">Browser Local</option><option value="Africa/Nairobi">Africa/Nairobi (EAT)</option><option value="America/New_York">America/New_York (ET)</option><option value="Europe/London">Europe/London (UK)</option><option value="UTC">UTC</option><option value="Asia/Tokyo">Asia/Tokyo (JST)</option></select></div>
         <div class="row" style="margin:12px 0"><label class="sub" style="min-width:110px">Alert Lead Time</label><select id="alertLead" class="ctrl" style="flex:1"><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option></select></div>
-        <div class="row" style="margin-top:14px"><button id="soundBtn" class="pill-btn">Sound Chime: OFF</button><button id="notifyBtn" class="pill-btn">Desktop Notify: OFF</button><button id="testSoundBtn" class="pill-btn">Test Chime</button></div>
+        <div class="row" style="margin:12px 0"><label class="sub" style="min-width:110px">Fear Headlines</label><select id="fearModeSelect" class="ctrl" style="flex:1"><option value="AUTO">Auto (GDELT headline flow)</option><option value="ON">Force ON</option><option value="OFF">Force OFF</option></select></div><div class="row" style="margin-top:14px"><button id="soundBtn" class="pill-btn">Sound Chime: OFF</button><button id="notifyBtn" class="pill-btn">Desktop Notify: OFF</button><button id="testSoundBtn" class="pill-btn">Test Chime</button></div>
       </div>
-      <div class="box"><h3>Feed & Storage Diagnostics</h3><p class="sub" id="diagText">Checking feed status...</p><div class="row" style="margin-top:14px"><button id="forceSyncBtn" class="pill-btn">Force Feed Sync</button><button id="clearCacheBtn" class="pill-btn danger">Clear Feed Cache</button></div></div>
+      <div class="box"><h3>Feed & Storage Diagnostics</h3><p class="sub" id="diagText">Checking feed status...</p><div class="row" style="margin:12px 0"><label class="sub" style="min-width:110px">Own Feed Proxy</label><input id="proxyInput" class="ctrl" style="flex:1" placeholder="https://your-worker.workers.dev/?url="></div><div class="row" style="margin-top:14px"><button id="forceSyncBtn" class="pill-btn">Refresh Calendar</button><button id="clearCacheBtn" class="pill-btn danger">Clear Feed Cache</button></div></div>
     </div>
   </section>
 </main>
-
 <div id="toast" class="toast"></div>
 <button type="button" id="botFab" class="bot-fab"><span>Signal Bot</span><span class="bot-badge" id="botBadgeCount">0</span></button>
 <aside id="botDrawer" class="bot-drawer"><div class="bot-drawer-head"><h4>QUICK BOT (XAU + BTC)</h4><div class="row"><button type="button" class="mini-btn" id="openBotPageBtn">Full Page</button><button type="button" class="mini-btn" id="botCloseBtn">✕</button></div></div><div class="bot-drawer-body" id="botSignalList"></div></aside>
-
 <script>
-const SK={FILTER:'ian_filter',PRED:'ian_pred',SESS:'ian_sess',CUST:'ian_cust',SOUND:'ian_sound',NOTIFY:'ian_notify',LEAD:'ian_lead',TZ:'ian_tz',SYM:'ian_sym',INT:'ian_int',CHARTH:'ian_charth',CACHE:'ian_cache',CACHE_M:'ian_cache_m',BT:'ian_bt',CHECKS:'ian_checks'};
+const SK={FILTER:'ian_filter',PRED:'ian_pred',SESS:'ian_sess',CUST:'ian_cust',SOUND:'ian_sound',NOTIFY:'ian_notify',LEAD:'ian_lead',TZ:'ian_tz',SYM:'ian_sym',INT:'ian_int',CHARTH:'ian_charth',CACHE:'ian_cache',CACHE_M:'ian_cache_m',BT:'ian_bt',CHECKS:'ian_checks',CTF:'ian_ctf'};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let ALL_DATA=[],DATA_LABEL='Loading...',LAST_SYNC=null,CURRENT_PAGE='calendar',CURRENT_FILTER=get(SK.FILTER)||'ALL',CURRENT_PRED=get(SK.PRED)||'ALL',CURRENT_SESS=get(SK.SESS)||'default',CURRENT_TZ=get(SK.TZ)||'local',SEARCH='',SOUND=get(SK.SOUND)==='true',NOTIFY=get(SK.NOTIFY)==='true',TV_SYM=get(SK.SYM)||'OANDA:XAUUSD',TV_INT=get(SK.INT)||'15',CHART_H=parseInt(get(SK.CHARTH)||'560'),BT=JSON.parse(get(SK.BT)||'{}'),BT_FILTER='ALL',BOT_DIR_FILTER='ALL',BOT_PAIR_FILTER='ALL',NOTIFIED=new Set(),audioCtx=null,BAR_RECTS=[],CURRENT_BOT_ENTRIES=[],toastTimer=null,clearBtTimer=null;
+const byId=id=>document.getElementById(id);
+
+let ALL_DATA=[],DATA_LABEL='Loading...',LAST_SYNC=null,FEED_ERROR='',CURRENT_PAGE='calendar',CURRENT_FILTER=get(SK.FILTER)||'ALL',CURRENT_PRED=get(SK.PRED)||'ALL',CURRENT_SESS=get(SK.SESS)||'default',CURRENT_TZ=get(SK.TZ)||'local',CANDLE_TF=get(SK.CTF)||'15m',SEARCH='',SOUND=get(SK.SOUND)==='true',NOTIFY=get(SK.NOTIFY)==='true',TV_SYM=get(SK.SYM)||'OANDA:XAUUSD',TV_INT=get(SK.INT)||'15',CHART_H=parseInt(get(SK.CHARTH)||'560',10)||560,BT={},BT_FILTER='ALL',BOT_DIR_FILTER='ALL',BOT_PAIR_FILTER='ALL',NOTIFIED=new Set(),audioCtx=null,BAR_RECTS=[],CURRENT_BOT_ENTRIES=[],toastTimer=null,clearBtTimer=null;
+try{BT=JSON.parse(get(SK.BT)||'{}')}catch(e){BT={}}
+let LIVE_PRICES={XAUUSD:null,BTCUSD:null,EURUSDT:null};
+let LIVE_CANDLES={XAUUSD:null,BTCUSD:null};
 let CUST={primaryStart:15,primaryEnd:18,primaryName:'My Main Session',secondaryStart:19,secondaryEnd:22,note:'Check structure and confirmation before entering.'};
 try{CUST={...CUST,...JSON.parse(get(SK.CUST)||'{}')}}catch(e){}
 const DEFAULT_CHECKS=['Confirmed macro bias matches USD surprise or session trend','Checked higher timeframe (H1 / H4) key support & resistance','Waited for liquidity sweep or clean break + retest on M15','Not entering blindly during initial 1-minute rate/NFP whipsaw','Stop loss and position size defined before execution'];
-let CHECK_STATE=JSON.parse(get(SK.CHECKS)||'{}');
-function showToast(msg){const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-// FIXED esc - this was the bug
-function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+let CHECK_STATE={};
+try{CHECK_STATE=JSON.parse(get(SK.CHECKS)||'{}')}catch(e){CHECK_STATE={}}
+function showToast(msg){const el=byId('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+const ESC_MAP={'&':String.fromCharCode(38)+'amp;','<':String.fromCharCode(38)+'lt;','>':String.fromCharCode(38)+'gt;','"':String.fromCharCode(38)+'quot;',"'":String.fromCharCode(38)+'#39;'};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>ESC_MAP[c])}
+function numVal(id,def){const n=parseInt(byId(id).value,10);return Number.isNaN(n)?def:Math.min(24,Math.max(0,n))}
 function isSpecial(t){const l=String(t||'').toLowerCase();return !l||l.includes('all day')||l.includes('tentative')||l.includes('day 1')}
 function getDateInTz(d,tz=CURRENT_TZ){if(tz==='local')return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);const m=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${m.year}-${m.month}-${m.day}`}
-function getHourInTz(d,tz=CURRENT_TZ){if(tz==='local')return d.getHours();const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hour12:false}).formatToParts(d);const h=p.find(x=>x.type==='hour');return h?parseInt(h.value)%24:d.getHours()}
+function getHourInTz(d,tz=CURRENT_TZ){if(tz==='local')return d.getHours();const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hour12:false}).formatToParts(d);const h=p.find(x=>x.type==='hour');return h?parseInt(h.value,10)%24:d.getHours()}
 function inWin(h,s,e){if(s===e)return true;if(s<e)return h>=s&&h<e;return h>=s||h<e}
-function getSess(dt){const ref=dt||new Date();const nairobiHour=getHourInTz(ref,'Africa/Nairobi');const activeHour=getHourInTz(ref,CURRENT_TZ);if(CURRENT_SESS==='killzones'){if(inWin(nairobiHour,10,13))return{n:'London Killzone',g:'Look for Asian high/low sweep + confirmation.'};if(inWin(nairobiHour,15,18))return{n:'New York Killzone / London Overlap',g:'Biggest moves. Watch displacement + retest.'};return{n:'Outside Killzone',g:'Slower conditions; wait for 10:00–13:00 or 15:00–18:00 Nairobi.'}}if(CURRENT_SESS==='custom'){if(inWin(activeHour,CUST.primaryStart,CUST.primaryEnd))return{n:CUST.primaryName||'Primary Custom Session',g:CUST.note};if(inWin(activeHour,CUST.secondaryStart,CUST.secondaryEnd))return{n:'Secondary Custom Session',g:CUST.note};return{n:'Outside Custom Hours',g:'Wait for your scheduled custom window.'}}if(inWin(nairobiHour,15,19))return{n:'London / New York Overlap',g:'BEST TIME — Peak liquidity. Confirm break-and-retest.'};if(inWin(nairobiHour,10,15))return{n:'London Session',g:'London open. Watch Asian range sweeps.'};if(inWin(nairobiHour,15,24)||inWin(nairobiHour,0,1))return{n:'New York Session',g:'New York session. US releases drive XAU & BTC.'};return{n:'Asian Session',g:'Tokyo + Sydney. Consolidation/range often prevails.'}}
-function updateSessionLive(){const now=new Date();const s=getSess(now);const nairobiTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Nairobi',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);const selectedLabel=CURRENT_TZ==='local'?'Local':CURRENT_TZ;const selectedTime=new Intl.DateTimeFormat('en-GB',{timeZone:CURRENT_TZ==='local'?undefined:CURRENT_TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);const extra=CURRENT_TZ==='Africa/Nairobi'?'':` • ${esc(selectedLabel)}: ${selectedTime}`;document.getElementById('sessionLive').innerHTML=`<div><b>● LIVE NOW: ${esc(s.n)}</b>  <span style="color:#E2E8F0;font-size:13px">${esc(s.g)}</span></div><div class="sub">Nairobi (EAT): ${nairobiTime}${extra} • Overlap 15:00–19:00 EAT</div>`}
+function zonedToDate(tz,y,mo,d,h,mi){const T=Date.UTC(y,mo-1,d,h,mi||0);let g=new Date(T);for(let i=0;i<3;i++){const m=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(g).map(x=>[x.type,x.value]));const diff=T-Date.UTC(+m.year,+m.month-1,+m.day,(+m.hour)%24,+m.minute);if(!diff)break;g=new Date(g.getTime()+diff)}return g}
+function eatAt(tz,h){const p=getDateInTz(new Date(),tz).split('-').map(Number);return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Nairobi',hour:'2-digit',minute:'2-digit',hour12:false}).format(zonedToDate(tz,p[0],p[1],p[2],h,0))}
+function eatSpan(t1,h1,t2,h2){return `${eatAt(t1,h1)}–${eatAt(t2,h2)} EAT`}
+function getSess(dt){
+  const ref=dt||new Date();
+  const lon=getHourInTz(ref,'Europe/London'),ny=getHourInTz(ref,'America/New_York'),tok=getHourInTz(ref,'Asia/Tokyo'),act=getHourInTz(ref,CURRENT_TZ);
+  if(CURRENT_SESS==='killzones'){
+    if(inWin(ny,8,11))return{n:'New York Killzone / London Overlap',g:'Biggest moves. Watch displacement + retest.',prime:true};
+    if(inWin(lon,8,11))return{n:'London Killzone',g:'Look for Asian high/low sweep + confirmation.',prime:true};
+    return{n:'Outside Killzone',g:'Slower conditions; wait for 08:00–11:00 London or 08:00–11:00 New York local time.',prime:false};
+  }
+  if(CURRENT_SESS==='custom'){
+    if(inWin(act,CUST.primaryStart,CUST.primaryEnd))return{n:CUST.primaryName||'Primary Custom Session',g:CUST.note,prime:true};
+    if(inWin(act,CUST.secondaryStart,CUST.secondaryEnd))return{n:'Secondary Custom Session',g:CUST.note,prime:false};
+    return{n:'Outside Custom Hours',g:'Wait for your scheduled custom window.',prime:false};
+  }
+  if(ny>=8&&lon>=8&&lon<17)return{n:'London / New York Overlap',g:'BEST TIME — Peak liquidity. Confirm break-and-retest.',prime:true};
+  if(inWin(lon,8,17))return{n:'London Session',g:'London open. Watch Asian range sweeps.',prime:true};
+  if(inWin(ny,8,17))return{n:'New York Session',g:'New York session. US releases drive XAU & BTC.',prime:true};
+  if(inWin(tok,9,16))return{n:'Asian Session',g:'Tokyo + Sydney. Consolidation/range often prevails.',prime:false};
+  return{n:'Between Sessions',g:'Thin liquidity between sessions. Avoid new entries.',prime:false};
+}
+function updateSessionLive(){const el=byId('sessionLive');if(!el)return;const now=new Date();const s=getSess(now);const nairobiTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Nairobi',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);const selectedLabel=CURRENT_TZ==='local'?'Local':CURRENT_TZ;const selectedTime=new Intl.DateTimeFormat('en-GB',{timeZone:CURRENT_TZ==='local'?undefined:CURRENT_TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);const extra=CURRENT_TZ==='Africa/Nairobi'?'':` • ${esc(selectedLabel)}: ${selectedTime}`;el.innerHTML=`<div><b>● LIVE NOW: ${esc(s.n)}</b>  <span style="color:#E2E8F0;font-size:13px">${esc(s.g)}</span></div><div class="sub">Nairobi (EAT): ${nairobiTime}${extra} • Overlap ${eatSpan('America/New_York',8,'Europe/London',17)}</div>`}
 function fmtDT(dt,raw,tz=CURRENT_TZ){if(!dt||isNaN(dt))return 'Time N/A';const sp=isSpecial(raw);const o=sp?{timeZone:tz==='local'?undefined:tz,month:'short',day:'numeric'}:{timeZone:tz==='local'?undefined:tz,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'};return new Intl.DateTimeFormat(undefined,o).format(dt)+` (${tz==='local'?'Local':tz})`}
-function etToDate(y,mo,d,h,mi){let guess=new Date(Date.UTC(y,mo-1,d,h,mi));for(let i=0;i<3;i++){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(guess);const m={};parts.forEach(p=>m[p.type]=p.value);const asUTC=Date.UTC(parseInt(m.year),parseInt(m.month)-1,parseInt(m.day),parseInt(m.hour)%24,parseInt(m.minute));const target=Date.UTC(y,mo-1,d,h,mi);const diff=target-asUTC;guess=new Date(guess.getTime()+diff);if(diff===0)break}return guess}
-function parseDT(ds,ts){if(!ds)return null;const p=String(ds).split('-').map(Number);if(p.length!==3)return null;const[y,mo,d]=p;const raw=String(ts||'').trim();if(isSpecial(raw))return etToDate(y,mo,d,23,59);const m12=raw.match(/^(\d{1,2}):(\d{2})\s*(am|pm)$/i);if(m12){let h=parseInt(m12[1]);const mi=parseInt(m12[2]);if(m12[3].toLowerCase()==='pm'&&h<12)h+=12;if(m12[3].toLowerCase()==='am'&&h===12)h=0;return etToDate(y,mo,d,h,mi)}const m24=raw.match(/^(\d{1,2}):(\d{2})$/);if(m24)return etToDate(y,mo,d,parseInt(m24[1]),parseInt(m24[2]));const f=new Date(`${ds} ${raw}`);return isNaN(f)?null:f}
+function etToDate(y,mo,d,h,mi){let guess=new Date(Date.UTC(y,mo-1,d,h,mi));for(let i=0;i<3;i++){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(guess);const m={};parts.forEach(p=>m[p.type]=p.value);const asUTC=Date.UTC(parseInt(m.year,10),parseInt(m.month,10)-1,parseInt(m.day,10),parseInt(m.hour,10)%24,parseInt(m.minute,10));const target=Date.UTC(y,mo-1,d,h,mi);const diff=target-asUTC;guess=new Date(guess.getTime()+diff);if(diff===0)break}return guess}
+function parseDT(ds,ts){if(!ds)return null;const p=String(ds).split('-').map(Number);if(p.length!==3)return null;const[y,mo,d]=p;const raw=String(ts||'').trim();if(isSpecial(raw))return etToDate(y,mo,d,23,59);const m12=raw.match(/^(\d{1,2}):(\d{2})\s*(am|pm)$/i);if(m12){let h=parseInt(m12[1],10);const mi=parseInt(m12[2],10);if(m12[3].toLowerCase()==='pm'&&h<12)h+=12;if(m12[3].toLowerCase()==='am'&&h===12)h=0;return etToDate(y,mo,d,h,mi)}const m24=raw.match(/^(\d{1,2}):(\d{2})$/);if(m24)return etToDate(y,mo,d,parseInt(m24[1],10),parseInt(m24[2],10));const f=new Date(`${ds} ${raw}`);return isNaN(f)?null:f}
 function parseM(v){if(v==null)return null;let s=String(v).trim();if(!s||s==='-')return null;let mult=1;if(/[bB]$/.test(s))mult=1e9;else if(/[mM]$/.test(s))mult=1e6;else if(/[kK]$/.test(s))mult=1e3;const n=parseFloat(s.replace(/[,$€£¥%kKmMbB\s]/g,''));return isNaN(n)?null:n*mult}
-function isFear(t){return ['war','conflict','attack','missile','sanction','crisis','recession','bank fail','geopolitical','emergency'].some(w=>String(t||'').toLowerCase().includes(w))}
+function isFear(t){return /\b(war|conflict|attack|missile|airstrikes?|invasion|sanctions?|crisis|recession|bank fail|geopolitical|emergency)\b/i.test(String(t||''))}
 function isInv(t){return ['unemployment rate','unemployment claims','initial jobless claims','continuing claims','jobless claims','trade deficit'].some(w=>String(t||'').toLowerCase().includes(w))}
 function profile(t){const l=String(t||'').toLowerCase();const speech=['speaks','speech','testifies','testimony','press conference','remarks','hearing','fomc member','mpc member','governor','chair ','president ','minutes'].some(w=>l.includes(w));const rate=['interest rate','official bank rate','main refinancing rate','cash rate','policy rate','rate decision','fomc statement','monetary policy statement'].some(w=>l.includes(w));const whip=rate||['cpi','consumer price index','core cpi','pce','non-farm','nonfarm','nfp','unemployment rate','gdp','retail sales','ism manufacturing','ism services','pmi','jolts'].some(w=>l.includes(w));let note='';if(rate)note='Rate decision: watch guidance + press conference; initial spike often reverses.';else if(speech)note='Speech: price reacts to hawkish vs dovish tone rather than a single number.';else if(whip)note='High-whipsaw release: expect spread widening, sweeps, and possible reversal.';return{speech,rate,whip,note}}
-function predictNews(e,pr){const a=parseM(e.actual),f=parseM(e.forecast),p=parseM(e.previous);if(pr.speech&&(a===null||f===null))return{type:'NEWS',txt:'WAIT — Tone / Headline Driven',cls:'wait',mode:'NEWS — SPEECH WATCH',strength:'TONE',score:0,diffTxt:'',profile:pr};let diff=null,base=null,mode='',diffLabel='';if(a!==null&&f!==null){diff=a-f;base=f;mode='NEWS — ACTUAL OUT';diffLabel='Actual vs Forecast'}else if(f!==null&&p!==null){diff=f-p;base=p;mode='NEWS — FORECAST BIAS';diffLabel='Forecast vs Prev'}else return{type:'NEWS',txt:'WAIT — No Data',cls:'wait',mode:'NEWS — WAIT',strength:'-',score:0,diffTxt:'',profile:pr};const sign=diff>0?'+':'';const cleanDiff=Math.abs(diff)>=1000?diff.toLocaleString(undefined,{maximumFractionDigits:1}):diff.toFixed(2).replace(/\.00$/,'');const diffTxt=`${diffLabel}: ${sign}${cleanDiff}`;if(diff===0)return{type:'NEWS',txt:'WAIT — In Line (0 Surprise)',cls:'wait',mode,strength:'WEAK',score:0,diffTxt,profile:pr};const inv=isInv(e.title);const imp=inv?-diff:diff;const denom=Math.max(Math.abs(base||0),0.25);const rel=Math.abs(imp)/denom;let st='WEAK';if(rel>=0.35||Math.abs(imp)>=0.5)st='STRONG';else if(rel>=0.12||Math.abs(imp)>=0.15)st='MEDIUM';const fear=isFear(e.title);const up=imp>0;const tag=inv?(up?' (Lower Claims)':' (Higher Claims)'):'';
+function predictNews(e,pr){const a=parseM(e.actual),f=parseM(e.forecast),p=parseM(e.previous);if(pr.speech&&(a===null||f===null))return{type:'NEWS',txt:'WAIT — Tone / Headline Driven',cls:'wait',mode:'NEWS — SPEECH WATCH',strength:'TONE',score:0,diffTxt:'',profile:pr};let diff=null,base=null,mode='',diffLabel='';if(a!==null&&f!==null){diff=a-f;base=f;mode='NEWS — ACTUAL OUT';diffLabel='Actual vs Forecast'}else if(f!==null&&p!==null){diff=f-p;base=p;mode='NEWS — FORECAST BIAS';diffLabel='Forecast vs Prev'}else return{type:'NEWS',txt:'WAIT — No Data',cls:'wait',mode:'NEWS — WAIT',strength:'-',score:0,diffTxt:'',profile:pr};const sign=diff>0?'+':'';const cleanDiff=Math.abs(diff)>=1000?diff.toLocaleString(undefined,{maximumFractionDigits:1}):diff.toFixed(2).replace(/\.00$/,'');const diffTxt=`${diffLabel}: ${sign}${cleanDiff}`;if(diff===0)return{type:'NEWS',txt:'WAIT — In Line (0 Surprise)',cls:'wait',mode,strength:'WEAK',score:0,diffTxt,profile:pr};const inv=isInv(e.title);const imp=inv?-diff:diff;const denom=Math.max(Math.abs(base||0),0.25);const rel=Math.abs(imp)/denom;let st='WEAK';if(rel>=0.35||Math.abs(imp)>=0.5)st='STRONG';else if(rel>=0.12||Math.abs(imp)>=0.15)st='MEDIUM';if(mode.includes('FORECAST'))st='WEAK';const fear=isFear(e.title);const up=imp>0;const tag=inv?(up?' (Lower Claims)':' (Higher Claims)'):'';
 if(e.currency==='USD'){if(up){if(fear)return{type:'NEWS',txt:`XAUUSD UP (Fear) | BTCUSD DOWN${tag}`,cls:'sell',mode,strength:st,score:Math.min(100,Math.round(rel*100)),diffTxt,profile:pr};return{type:'NEWS',txt:`XAUUSD DOWN | BTCUSD DOWN — USD Strong${tag}`,cls:'sell',mode,strength:st,score:Math.min(100,Math.round(rel*100)),diffTxt,profile:pr}}else{return{type:'NEWS',txt:`XAUUSD UP | BTCUSD UP — USD Weak${tag}`,cls:'buy',mode,strength:st,score:-Math.min(100,Math.round(rel*100)),diffTxt,profile:pr}}}
 if(e.currency==='EUR'){return up?{type:'NEWS',txt:'XAUUSD WAIT (EUR Strong)',cls:'buy',mode,strength:st,score:Math.min(100,Math.round(rel*100)),diffTxt,profile:pr}:{type:'NEWS',txt:'XAUUSD WAIT (EUR Weak)',cls:'sell',mode,strength:st,score:-Math.min(100,Math.round(rel*100)),diffTxt,profile:pr}}
 if(e.currency==='GBP'){return up?{type:'NEWS',txt:'XAUUSD WAIT (GBP Risk-On)',cls:'buy',mode,strength:st,score:Math.min(100,Math.round(rel*80)),diffTxt,profile:pr}:{type:'NEWS',txt:'XAUUSD WAIT (GBP Risk-Off)',cls:'sell',mode,strength:st,score:-Math.min(100,Math.round(rel*80)),diffTxt,profile:pr}}
 return{type:'NEWS',txt:'WAIT',cls:'wait',mode,strength:st,score:0,diffTxt,profile:pr}}
 function predict(e,dt){const pr=profile(e.title);if(CURRENT_PRED==='NORMAL'){const s=getSess(dt);return{type:'NORMAL',txt:`STRUCTURE CHECK (${s.n}) — Check ${e.currency} structure`,cls:'wait',mode:'NORMAL MARKET — Session Context',strength:'STRUCTURE',score:0,diffTxt:'',profile:{...pr,note:s.g+' (Verify support/resistance on Price Chart.)'}}}return predictNews(e,pr)}
-function matches(e,pr,dt,today){if(SEARCH){const hay=`${e.date} ${e.time} ${fmtDT(dt,e.time)} ${e.currency} ${e.title} ${e.actual??''} ${e.forecast??''} ${e.previous??''} ${pr.txt} ${pr.strength}`.toLowerCase();if(!hay.includes(SEARCH))return false}if(CURRENT_PRED==='NORMAL'&&(pr.profile.whip||pr.profile.rate||pr.profile.speech))return false;const ed=dt?getDateInTz(dt):e.date;if(CURRENT_FILTER==='ALL')return true;if(CURRENT_FILTER==='TODAY')return ed===today||e.date===today;if(['USD','EUR','GBP'].includes(CURRENT_FILTER))return e.currency===CURRENT_FILTER;if(CURRENT_FILTER==='STRONG')return pr.strength==='STRONG';if(CURRENT_FILTER==='UP')return pr.cls==='buy';if(CURRENT_FILTER==='DOWN')return pr.cls==='sell';return true}
+function matches(e,pr,dt,today){if(SEARCH){const hay=`${e.date} ${e.time} ${fmtDT(dt,e.time)} ${e.currency} ${e.title} ${e.actual??''} ${e.forecast??''} ${e.previous??''} ${pr.txt} ${pr.strength}`.toLowerCase();if(!hay.includes(SEARCH))return false}if(CURRENT_PRED==='NEWS'&&!pr.diffTxt)return false;if(CURRENT_PRED==='NORMAL'&&(pr.profile.whip||pr.profile.rate||pr.profile.speech))return false;const ed=(dt&&!isSpecial(e.time))?getDateInTz(dt):e.date;if(CURRENT_FILTER==='ALL')return true;if(CURRENT_FILTER==='TODAY')return ed===today;if(['USD','EUR','GBP'].includes(CURRENT_FILTER))return e.currency===CURRENT_FILTER;if(CURRENT_FILTER==='STRONG')return pr.strength==='STRONG';if(CURRENT_FILTER==='UP')return pr.cls==='buy';if(CURRENT_FILTER==='DOWN')return pr.cls==='sell';return true}
 function badges(pr){let h='';if(pr.type==='NORMAL')h+=`<span class="badge tag-normal">NORMAL</span>`;if(pr.profile.rate)h+=`<span class="badge tag-rate">RATE</span>`;if(pr.profile.speech)h+=`<span class="badge tag-speech">SPEECH</span>`;if(pr.profile.whip)h+=`<span class="badge tag-whipsaw">WHIPSAW</span>`;h+=`<span class="badge strength-badge">${esc(pr.strength)}</span>`;return `<div class="badges">${h}</div>`}
-function card(e,pr,dt){return `<div class="card ${pr.cls}"><div class="top"><b>${esc(e.currency)} ${esc(e.title)}</b>${badges(pr)}</div><div class="time-note">Feed (ET): ${esc(e.date)} ${esc(e.time||'N/A')} • ${esc(fmtDT(dt,e.time))}</div><div class="meta">Actual: <b>${esc(e.actual??'-')}</b> | Forecast: ${esc(e.forecast??'-')} | Prev: ${esc(e.previous??'-')}</div>${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)} (Score: ${pr.score})</div>`:''}<div class="pred">${esc(pr.txt)}</div>${pr.profile.note?`<div class="risk-note"><b>Note:</b> ${esc(pr.profile.note)}</div>`:''}<div class="mode">${esc(pr.mode)}</div></div>`}
-function navigateTo(page){const valid=['calendar','bot','charts','backtest','sessions','settings'];if(!valid.includes(page))page='calendar';CURRENT_PAGE=page;if(location.hash!=='#'+page)history.replaceState(null,'','#'+page);document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page-view').forEach(v=>v.classList.toggle('active',v.id==='page-'+page));if(page==='charts'){renderTV();render()}if(page==='backtest'){renderBT()}if(page==='sessions'){renderSessionsPage()}if(page==='settings'){updateDiagnostics()}}
+function card(e,pr,dt){return `<div class="card ${pr.cls}"><div class="top"><b>${esc(e.currency)} ${esc(e.title)}</b>${badges(pr)}</div><div class="time-note">Feed (ET): ${esc(e.date)} ${esc(e.time||'N/A')} • ${esc(fmtDT(dt,e.time))}</div><div class="meta">Actual: <b>${esc(e.actual??'-')}</b> | Forecast: ${esc(e.forecast??'-')} | Prev: ${esc(e.previous??'-')}</div>${actRow(e)}${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)} (Score: ${pr.score})</div>`:''}<div class="pred">${esc(pr.txt)}</div>${pr.profile.note?`<div class="risk-note"><b>Note:</b> ${esc(pr.profile.note)}</div>`:''}<div class="mode">${esc(pr.mode)}</div></div>`}
+function navigateTo(page){const valid=['calendar','bot','charts','backtest','sessions','settings'];if(!valid.includes(page))page='calendar';CURRENT_PAGE=page;if(location.hash!=='#'+page)try{history.replaceState(null,'','#'+page)}catch(_){location.hash='#'+page}document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page-view').forEach(v=>v.classList.toggle('active',v.id==='page-'+page));if(page==='charts'){renderTV();render()}if(page==='backtest'){renderBT()}if(page==='sessions'){renderSessionsPage()}if(page==='settings'){updateDiagnostics()}}
 window.addEventListener('hashchange',()=>{const h=location.hash.replace('#','');if(h)navigateTo(h)});
-function buildBotEntries(){const now=new Date(),today=getDateInTz(now);const items=ALL_DATA.filter(e=>e.impact==='High'&&e.currency==='USD').map(e=>({e,dt:parseDT(e.date,e.time),pr:predictNews(e,profile(e.title))})).filter(x=>x.dt&&(x.pr.cls==='buy'||x.pr.cls==='sell')).sort((a,b)=>a.dt-b.dt);const entries=[];items.forEach(({e,dt,pr})=>{const isToday=getDateInTz(dt)===today;const isSoon=dt>now&&(dt-now)<36*3600*1000;if(!isToday&&!isSoon)return;['XAUUSD','BTCUSD'].forEach(pair=>entries.push({e,dt,pr,pair}))});return entries.slice(0,20)}
-function renderBotCard(item,idx){const{e,pr,dt,pair}=item;const label=pr.cls==='buy'?'BUY BIAS':'SELL BIAS';const note=pr.cls==='buy'?`USD Weak -> ${pair} Up`:`USD Strong -> ${pair} Down`;return `<div class="bot-sig-item ${pr.cls}"><div class="bot-sig-top"><span>${esc(pair)} — ${esc(e.title)}</span><span class="bot-sig-pill">${label}</span></div><div style="color:#CBD5E1;margin-bottom:4px">${esc(pr.txt)}</div><div class="sub">${esc(fmtDT(dt,e.time))} • ${esc(pr.strength)} • ${esc(note)}</div>${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)}</div>`:''}<div class="bot-sig-actions"><button type="button" class="mini-btn" data-bot-copy="${idx}">Copy Signal</button><button type="button" class="mini-btn" data-bot-chart="${esc(pair)}">Open ${esc(pair)} Chart</button></div></div>`}
-function renderBot(){const entries=buildBotEntries();CURRENT_BOT_ENTRIES=entries;document.getElementById('botBadgeCount').textContent=String(entries.length);document.getElementById('navBotBadge').textContent=String(entries.length);const drawerList=document.getElementById('botSignalList');if(!entries.length){drawerList.innerHTML='<p class="sub">No directional BUY/SELL signals for XAUUSD or BTCUSD right now. Bot says WAIT.</p>'}else{drawerList.innerHTML=entries.slice(0,8).map((it,idx)=>renderBotCard(it,idx)).join('')}const filtered=entries.filter(it=>{if(BOT_DIR_FILTER!=='ALL'&&it.pr.cls!==BOT_DIR_FILTER)return false;if(BOT_PAIR_FILTER!=='ALL'&&it.pair!==BOT_PAIR_FILTER)return false;return true});const grid=document.getElementById('botPageGrid');if(!filtered.length){grid.innerHTML='<div class="box"><p class="sub" style="margin:0">No signals match the active direction/pair filters.</p></div>'}else{grid.innerHTML=filtered.map(it=>renderBotCard(it,entries.indexOf(it))).join('')}}
-function handleBotAction(ev){const copyBtn=ev.target.closest('[data-bot-copy]');if(copyBtn){const item=CURRENT_BOT_ENTRIES[parseInt(copyBtn.dataset.botCopy)];if(!item)return;const txt=`${item.pair} ${item.pr.cls.toUpperCase()} BIAS - ${item.e.title} - ${fmtDT(item.dt,item.e.time)} - ${item.pr.strength} - ${item.pr.txt}`;navigator.clipboard?.writeText(txt).then(()=>{copyBtn.textContent='Copied!';setTimeout(()=>copyBtn.textContent='Copy Signal',1500);showToast('Copied signal to clipboard')}).catch(()=>showToast(txt));return}const chartBtn=ev.target.closest('[data-bot-chart]');if(chartBtn){const pair=chartBtn.dataset.botChart;TV_SYM=pair==='XAUUSD'?'OANDA:XAUUSD':'BINANCE:BTCUSDT';set(SK.SYM,TV_SYM);document.getElementById('tvSymbolSelect').value=TV_SYM;toggleBot(false);navigateTo('charts')}}
-document.getElementById('botSignalList').addEventListener('click',handleBotAction);document.getElementById('botPageGrid').addEventListener('click',handleBotAction);
-function toggleBot(open){const d=document.getElementById('botDrawer');const fab=document.getElementById('botFab');const willOpen=open!==undefined?open:!d.classList.contains('open');d.classList.toggle('open',willOpen);fab.setAttribute('aria-expanded',String(willOpen));if(willOpen)renderBot()}
-document.getElementById('botFab').addEventListener('click',()=>toggleBot());document.getElementById('botCloseBtn').addEventListener('click',()=>toggleBot(false));document.getElementById('openBotPageBtn').addEventListener('click',()=>{toggleBot(false);navigateTo('bot')});document.getElementById('botRefreshBtn').addEventListener('click',()=>{renderBot();showToast('Signals refreshed')});
-function renderTV(){const c=document.getElementById('tvWidgetContainer');if(!c)return;c.style.height=CHART_H+'px';c.innerHTML='';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;s.text=JSON.stringify({autosize:true,symbol:TV_SYM,interval:TV_INT,timezone:CURRENT_TZ==='local'?'Etc/UTC':CURRENT_TZ,theme:'dark',style:'1',locale:'en'});c.appendChild(s)}
-function drawChart(items){const cv=document.getElementById('surpriseChart');if(!cv)return;const ctx=cv.getContext('2d');const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);BAR_RECTS=[];const list=items.filter(x=>x.pr.score!==0).slice(0,20);document.getElementById('chartSummary').textContent=`Showing ${list.length} scored signals (hover a bar for event details)`;const mid=h/2;ctx.strokeStyle='#475569';ctx.beginPath();ctx.moveTo(40,mid);ctx.lineTo(w-20,mid);ctx.stroke();if(!list.length){ctx.fillStyle='#9CA3AF';ctx.textAlign='center';ctx.fillText('No scored signals match current filter',w/2,mid);ctx.textAlign='left';return}const slot=(w-70)/list.length;list.forEach((it,idx)=>{const sc=it.pr.score;const bh=Math.max(4,Math.abs(sc)/100*((h/2)-36));const bw=Math.max(14,Math.min(44,slot*0.58));const x=50+idx*slot+(slot-bw)/2;const y=sc>=0?mid-bh:mid;BAR_RECTS.push({x,y,w:bw,h:bh,item:it});ctx.fillStyle=sc>=0?'#22C55E':'#EF4444';ctx.fillRect(x,y,bw,bh);ctx.fillStyle='#E2E8F0';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(it.e.currency,x+bw/2,h-16)})}
-const surpriseCanvas=document.getElementById('surpriseChart');const chartTip=document.getElementById('chartTip');surpriseCanvas.addEventListener('mousemove',ev=>{const rect=surpriseCanvas.getBoundingClientRect();const scaleX=surpriseCanvas.width/rect.width;const scaleY=surpriseCanvas.height/rect.height;const mx=(ev.clientX-rect.left)*scaleX;const my=(ev.clientY-rect.top)*scaleY;const hit=BAR_RECTS.find(b=>mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h);if(!hit){chartTip.style.display='none';return}const{e,pr,dt}=hit.item;chartTip.innerHTML=`<b>${esc(e.currency)} ${esc(e.title)}</b><br><span class="sub">${esc(fmtDT(dt,e.time))}</span><br>Actual: <b>${esc(e.actual??'-')}</b> | Forecast: ${esc(e.forecast??'-')}<br>Score: <b>${pr.score}</b> (${esc(pr.strength)})`;chartTip.style.display='block';chartTip.style.left=Math.min(rect.width-265,Math.max(8,ev.clientX-rect.left+12))+'px';chartTip.style.top=Math.max(8,ev.clientY-rect.top-10)+'px'});surpriseCanvas.addEventListener('mouseleave',()=>{chartTip.style.display='none'});
+function calcEMA(values,period){if(!Array.isArray(values)||values.length<period)return null;const k=2/(period+1);let ema=values.slice(0,period).reduce((sum,v)=>sum+v,0)/period;for(let i=period;i<values.length;i++){ema=values[i]*k+ema*(1-k)}return ema}
+async function fetchStructureBias(symbol,interval='15m',lookback=6){
+  const url=`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=200`;
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)return null;
+  const rows=await res.json();
+  if(!Array.isArray(rows)||rows.length<60)return null;
+  const closed=rows.slice(0,-1).map(r=>({open:parseFloat(r[1]),high:parseFloat(r[2]),low:parseFloat(r[3]),close:parseFloat(r[4])})).filter(c=>Number.isFinite(c.close)&&Number.isFinite(c.high)&&Number.isFinite(c.low));
+  if(closed.length<50)return null;
+  const closes=closed.map(c=>c.close);
+  const emaFast=calcEMA(closes,9);
+  const emaSlow=calcEMA(closes,21);
+  const last=closed[closed.length-1];
+  const prevSlice=closed.slice(-(lookback+1),-1);
+  const rangeHigh=Math.max(...prevSlice.map(c=>c.high));
+  const rangeLow=Math.min(...prevSlice.map(c=>c.low));
+  let emaDir='FLAT';
+  if(emaFast!==null&&emaSlow!==null){if(last.close>emaFast&&emaFast>emaSlow)emaDir='BUY';else if(last.close<emaFast&&emaFast<emaSlow)emaDir='SELL'}
+  let structDir='FLAT';
+  if(last.close>rangeHigh)structDir='BUY';
+  else if(last.close<rangeLow)structDir='SELL';
+  let cls='wait',strength='STRUCTURE',reason='Mixed or flat structure';
+  if(emaDir!=='FLAT'&&structDir!=='FLAT'){
+    if(emaDir===structDir){cls=emaDir==='BUY'?'buy':'sell';strength='MEDIUM';reason=`EMA + ${lookback}-bar range both ${emaDir} (${interval})`}
+    else{cls='wait';strength='STRUCTURE';reason=`Conflict: EMA ${emaDir} vs ${lookback}-bar range ${structDir} (${interval})`}
+  }else if(emaDir!=='FLAT'){cls=emaDir==='BUY'?'buy':'sell';reason=`EMA trend ${emaDir} (${interval})`}
+  else if(structDir!=='FLAT'){cls=structDir==='BUY'?'buy':'sell';reason=`Closed ${lookback}-bar range break ${structDir} (${interval})`}
+  return{cls,strength,reason,emaDir,structDir,close:last.close,rangeHigh,rangeLow,interval}
+}
+async function loadCandles(interval=CANDLE_TF){
+  try{
+    const[paxg,btc]=await Promise.all([
+      fetchStructureBias('PAXGUSDT',interval).catch(()=>null),
+      fetchStructureBias('BTCUSDT',interval).catch(()=>null)
+    ]);
+    LIVE_CANDLES.XAUUSD=paxg;
+    LIVE_CANDLES.BTCUSD=btc;
+    if(typeof renderBot==='function')renderBot();
+    if(typeof renderAI==='function')renderAI();
+  }catch(e){}
+}
+function buildNewsBotEntries(){
+  if(DATA_LABEL!=='Calendar Feed'&&DATA_LABEL!=='Live Feed'&&DATA_LABEL!=='Cached Calendar'&&DATA_LABEL!=='Cached Fallback')return [];
+  const now=new Date(),today=getDateInTz(now);
+  const items=ALL_DATA.filter(e=>e.impact==='High'&&e.currency==='USD').map(e=>({e,dt:parseDT(e.date,e.time),pr:predictNews(e,profile(e.title))})).filter(x=>x.dt&&x.pr.mode==='NEWS — ACTUAL OUT'&&(x.pr.cls==='buy'||x.pr.cls==='sell')).sort((a,b)=>a.dt-b.dt);
+  const entries=[];
+  items.forEach(({e,dt,pr})=>{
+    const age=now-dt;
+    
+    if(age<0||age>4*3600*1000)return;
+    ['XAUUSD','BTCUSD'].forEach(pair=>{
+      const flip=pair==='XAUUSD'&&pr.cls==='sell'&&(isFear(e.title)||fearActive());
+      entries.push({kind:'NEWS',e,dt,pair,pr:flip?{...pr,cls:'buy',fearFlip:true}:pr});
+    });
+  });
+  return entries.slice(0,20);
+}
+function buildNormalMarketEntries(){
+  const now=new Date();
+  const s=getSess(now);
+  const entries=[];
+  ['XAUUSD','BTCUSD'].forEach(pair=>{
+    if(pair==='XAUUSD'&&!goldMarketOpen())return;const st=LIVE_CANDLES[pair];
+    if(!st||(st.cls!=='buy'&&st.cls!=='sell'))return;
+    const dirLabel=st.cls==='buy'?'BUY':'SELL';
+    entries.push({
+      kind:'NORMAL',
+      e:{title:`Normal Market (${st.interval}) — ${s.n}`,time:''},
+      dt:now,
+      pair,
+      pr:{
+        cls:st.cls,
+        strength:st.strength,
+        txt:`${pair} ${dirLabel} BIAS — ${st.reason}`,
+        diffTxt:`EMA: ${st.emaDir} • Range: ${st.structDir}`,
+        note:`${st.reason}. Confirm pullback, sweep, or M15 break + retest on MT5.${pair==='XAUUSD'?' (XAU structure uses the PAXG proxy — check spread vs spot.)':''}`,
+        fearFlip:false
+      }
+    });
+  });
+  return entries;
+}
+function buildBotEntries(){return [...buildNewsBotEntries(),...buildNormalMarketEntries()]}
+function renderBotCard(item,idx){const{e,pr,dt,pair,kind}=item;const label=pr.cls==='buy'?'BUY BIAS':pr.cls==='sell'?'SELL BIAS':'WAIT BIAS';const sourceTag=kind==='NEWS'?'NEWS':'NORMAL MARKET';const note=pr.fearFlip?`Safe-haven demand -> ${pair} Up`:pr.cls==='buy'?`Bias leans UP -> ${pair}`:pr.cls==='sell'?`Bias leans DOWN -> ${pair}`:(pr.note||'Wait for structure confirmation');return `<div class="bot-sig-item ${pr.cls}"><div class="bot-sig-top"><span>${esc(pair)} — ${esc(e.title)}</span><span class="bot-sig-pill">${label}</span></div><div style="color:#CBD5E1;margin-bottom:4px">${esc(pr.txt)}${pr.fearFlip?' (Fear Flip: Gold BUY)' : ''}</div><div class="sub">${esc(sourceTag)} • ${esc(fmtDT(dt,e.time))} • ${esc(pr.strength)} • ${esc(note)}</div>${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)}</div>`:''}<div class="bot-sig-actions"><button type="button" class="mini-btn" data-bot-copy="${idx}">Copy Signal</button><button type="button" class="mini-btn" data-bot-chart="${esc(pair)}">Open ${esc(pair)} Chart</button></div></div>`}
+function renderBot(){const newsCount=buildNewsBotEntries().length;const entries=buildBotEntries();CURRENT_BOT_ENTRIES=entries;const badgeTxt=newsCount>0?String(newsCount):String(entries.length);if(byId('botBadgeCount'))byId('botBadgeCount').textContent=badgeTxt;if(byId('navBotBadge'))byId('navBotBadge').textContent=badgeTxt;const drawerList=byId('botSignalList');if(drawerList){drawerList.innerHTML=entries.length?entries.slice(0,8).map((it,idx)=>renderBotCard(it,idx)).join(''):'<p class="sub">No BUY/SELL signals right now (waiting for closed-candle EMA/range alignment or USD news).</p>'}const filtered=entries.filter(it=>{if(BOT_DIR_FILTER!=='ALL'&&it.pr.cls!==BOT_DIR_FILTER)return false;if(BOT_PAIR_FILTER!=='ALL'&&it.pair!==BOT_PAIR_FILTER)return false;return true});const grid=byId('botPageGrid');if(grid){grid.innerHTML=filtered.length?filtered.map(it=>renderBotCard(it,entries.indexOf(it))).join(''):'<div class="box"><p class="sub" style="margin:0">No BUY/SELL entries match the active direction/pair filters right now. Check CONFLUENCE BOT above for structure & wait guidance.</p></div>'}}
+function handleBotAction(ev){const copyBtn=ev.target.closest('[data-bot-copy]');if(copyBtn){const item=CURRENT_BOT_ENTRIES[parseInt(copyBtn.dataset.botCopy,10)];if(!item)return;const txt=`${item.pair} ${item.pr.cls.toUpperCase()} BIAS - ${item.e.title} - ${fmtDT(item.dt,item.e.time)} - ${item.pr.strength} - ${item.pr.txt}`;navigator.clipboard?.writeText(txt).then(()=>{copyBtn.textContent='Copied!';setTimeout(()=>copyBtn.textContent='Copy Signal',1500);showToast('Copied signal to clipboard')}).catch(()=>showToast(txt));return}const chartBtn=ev.target.closest('[data-bot-chart]');if(chartBtn){const pair=chartBtn.dataset.botChart;TV_SYM=pair==='XAUUSD'?'OANDA:XAUUSD':'BINANCE:BTCUSDT';set(SK.SYM,TV_SYM);if(byId('tvSymbolSelect'))byId('tvSymbolSelect').value=TV_SYM;toggleBot(false);navigateTo('charts')}}
+byId('botSignalList')?.addEventListener('click',handleBotAction);byId('botPageGrid')?.addEventListener('click',handleBotAction);
+function toggleBot(open){const d=byId('botDrawer');const fab=byId('botFab');if(!d||!fab)return;const willOpen=open!==undefined?open:!d.classList.contains('open');d.classList.toggle('open',willOpen);fab.setAttribute('aria-expanded',String(willOpen));if(willOpen)renderBot()}
+byId('botFab')?.addEventListener('click',()=>toggleBot());byId('botCloseBtn')?.addEventListener('click',()=>toggleBot(false));byId('openBotPageBtn')?.addEventListener('click',()=>{toggleBot(false);navigateTo('bot')});byId('botRefreshBtn')?.addEventListener('click',()=>{loadCandles(CANDLE_TF);renderBot();renderAI();showToast('Signals & candles refreshed')});
+function renderTV(){const c=byId('tvWidgetContainer');if(!c)return;c.style.height=CHART_H+'px';c.innerHTML='';const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;s.text=JSON.stringify({autosize:true,symbol:TV_SYM,interval:TV_INT,timezone:CURRENT_TZ==='local'?'Etc/UTC':CURRENT_TZ,theme:'dark',style:'1',locale:'en'});c.appendChild(s)}
+function drawChart(items){const cv=byId('surpriseChart');if(!cv)return;const ctx=cv.getContext('2d');const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||1200,h=320;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);BAR_RECTS=[];const list=items.filter(x=>x.pr.score!==0&&/ACTUAL/.test(x.pr.mode||'')).slice(0,20);if(byId('chartSummary'))byId('chartSummary').textContent=`Showing ${list.length} released events • bar up = positive surprise • green = BUY bias, red = SELL • hover for details`;const mid=h/2;ctx.strokeStyle='#475569';ctx.beginPath();ctx.moveTo(40,mid);ctx.lineTo(w-20,mid);ctx.stroke();if(!list.length){ctx.fillStyle='#9CA3AF';ctx.textAlign='center';ctx.fillText('No released events with actuals yet — enter an actual on a calendar card',w/2,mid);ctx.textAlign='left';return}const slot=(w-70)/list.length;list.forEach((it,idx)=>{const sc=it.pr.score;const bh=Math.max(4,Math.abs(sc)/100*((h/2)-36));const bw=Math.max(14,Math.min(44,slot*0.58));const x=50+idx*slot+(slot-bw)/2;const y=sc>=0?mid-bh:mid;BAR_RECTS.push({x,y,w:bw,h:bh,item:it});ctx.fillStyle=it.pr.cls==='buy'?'#22C55E':it.pr.cls==='sell'?'#EF4444':'#64748B';ctx.fillRect(x,y,bw,bh);ctx.fillStyle='#E2E8F0';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(it.e.currency,x+bw/2,h-16)})}
+const surpriseCanvas=byId('surpriseChart');const chartTip=byId('chartTip');surpriseCanvas?.addEventListener('mousemove',ev=>{if(!chartTip)return;const rect=surpriseCanvas.getBoundingClientRect();const scaleX=1,scaleY=1;const mx=(ev.clientX-rect.left)*scaleX;const my=(ev.clientY-rect.top)*scaleY;const hit=BAR_RECTS.find(b=>mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h);if(!hit){chartTip.style.display='none';return}const{e,pr,dt}=hit.item;chartTip.innerHTML=`<b>${esc(e.currency)} ${esc(e.title)}</b><br><span class="sub">${esc(fmtDT(dt,e.time))}</span><br>Actual: <b>${esc(e.actual??'-')}</b> | Forecast: ${esc(e.forecast??'-')}<br>Score: <b>${pr.score}</b> (${esc(pr.strength)})`;chartTip.style.display='block';chartTip.style.left=Math.min(rect.width-265,Math.max(8,ev.clientX-rect.left+12))+'px';chartTip.style.top=Math.max(8,ev.clientY-rect.top-10)+'px'});surpriseCanvas?.addEventListener('mouseleave',()=>{if(chartTip)chartTip.style.display='none'});
 function btKey(e){return `${e.date}|${e.time}|${e.currency}|${e.title}`}
-function renderBT(){const now=new Date();const past=ALL_DATA.filter(e=>e.impact==='High'&&['USD','EUR','GBP'].includes(e.currency)).map(e=>({e,dt:parseDT(e.date,e.time)})).filter(x=>x.dt&&x.dt<now&&x.e.actual&&String(x.e.actual).trim()!=='').sort((a,b)=>b.dt-a.dt).slice(0,30);let w=0,l=0,be=0,tot=0;Object.values(BT).forEach(r=>{tot++;if(r==='WIN')w++;else if(r==='LOSS')l++;else if(r==='BE')be++});const wr=(w+l)>0?Math.round(w/(w+l)*100):0;document.getElementById('btStats').innerHTML=`<div class="stat-card"><b>${tot}</b><span>Marked Trades</span></div><div class="stat-card"><b style="color:#22C55E">${w}</b><span>Wins</span></div><div class="stat-card"><b style="color:#EF4444">${l}</b><span>Losses</span></div><div class="stat-card"><b>${wr}%</b><span>Win Rate (Excl. BE)</span></div>`;const rows=past.filter(({e})=>{const cur=BT[btKey(e)]||'UNMARKED';return BT_FILTER==='ALL'||cur===BT_FILTER});if(!rows.length){document.getElementById('btList').innerHTML='<p class="sub">No released events match this backtest filter.</p>';return}document.getElementById('btList').innerHTML=rows.map(({e,dt})=>{const pr=predictNews(e,profile(e.title));const k=btKey(e);const cur=BT[k]||'';const dir=pr.cls==='buy'?'UP':pr.cls==='sell'?'DOWN':'WAIT';return `<div class="bt-row"><div><b>${esc(e.currency)} ${esc(e.title)}</b><br><span class="sub">${esc(fmtDT(dt,e.time))} | A: ${esc(e.actual)} F: ${esc(e.forecast)} | Bias: <b>${dir}</b> (${esc(pr.strength)})</span></div><div class="bt-btns"><button class="win ${cur==='WIN'?'active':''}" data-bt="${esc(k)}" data-res="WIN">WIN</button><button class="loss ${cur==='LOSS'?'active':''}" data-bt="${esc(k)}" data-res="LOSS">LOSS</button><button class="be ${cur==='BE'?'active':''}" data-bt="${esc(k)}" data-res="BE">BE</button></div></div>`}).join('')}
-document.getElementById('btList').addEventListener('click',ev=>{const b=ev.target.closest('[data-bt]');if(!b)return;const k=b.dataset.bt,r=b.dataset.res;if(BT[k]===r)delete BT[k];else BT[k]=r;set(SK.BT,JSON.stringify(BT));renderBT()});
-document.getElementById('exportBtBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(BT,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ian-predictor-backtest-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);showToast('Exported backtest JSON')});
-document.getElementById('importBtInput').addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(String(reader.result||'{}'));if(typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid');BT={...BT,...parsed};set(SK.BT,JSON.stringify(BT));renderBT();showToast('Imported backtest records')}catch(e){showToast('Invalid JSON file')}};reader.readAsText(file);ev.target.value=''});
-document.getElementById('clearBacktestBtn').addEventListener('click',ev=>{const btn=ev.currentTarget;if(!btn.classList.contains('confirming')){btn.classList.add('confirming');btn.textContent='Click again to confirm';clearTimeout(clearBtTimer);clearBtTimer=setTimeout(()=>{btn.classList.remove('confirming');btn.textContent='Clear All'},3500);return}clearTimeout(clearBtTimer);btn.classList.remove('confirming');btn.textContent='Clear All';BT={};set(SK.BT,'{}');renderBT();showToast('Backtest journal cleared')});
-function renderSessionsPage(){const hr=getHourInTz(new Date(),'Africa/Nairobi');const windows=[{name:'Asian Session',hours:'03:00 – 11:00 EAT',active:inWin(hr,3,11),desc:'Tokyo & Sydney liquidity. Often builds range highs/lows for London sweeps.'},{name:'London Killzone',hours:'10:00 – 13:00 EAT',active:inWin(hr,10,13),desc:'High-probability stop hunt of Asian high/low followed by directional expansion.'},{name:'London Session',hours:'10:00 – 19:00 EAT',active:inWin(hr,10,19),desc:'European institutional flow and EUR/GBP macro releases.'},{name:'London / NY Overlap (Prime)',hours:'15:00 – 19:00 EAT',active:inWin(hr,15,19),desc:'Peak daily volume on XAUUSD & BTCUSD. Major US economic releases hit here.'},{name:'New York Session',hours:'15:00 – 00:00 EAT',active:inWin(hr,15,24)||inWin(hr,0,1),desc:'US equities & Treasury yields drive Gold and Crypto trends.'}];document.getElementById('sessionWindowsList').innerHTML=windows.map(w=>`<div class="session-card ${w.active?'current':''}"><div class="row" style="justify-content:space-between"><b>${esc(w.name)} ${w.active?'<span style="color:var(--green)">● ACTIVE</span>':''}</b><span class="sub">${esc(w.hours)}</span></div><div class="sub" style="margin-top:4px">${esc(w.desc)}</div></div>`).join('');document.getElementById('checklistContainer').innerHTML=DEFAULT_CHECKS.map((txt,i)=>`<label><input type="checkbox" data-chk="${i}" ${CHECK_STATE[i]?'checked':''}><span>${esc(txt)}</span></label>`).join('')}
-document.getElementById('checklistContainer').addEventListener('change',ev=>{const cb=ev.target.closest('[data-chk]');if(!cb)return;CHECK_STATE[cb.dataset.chk]=cb.checked;set(SK.CHECKS,JSON.stringify(CHECK_STATE))});
-document.getElementById('resetChecklistBtn').addEventListener('click',()=>{CHECK_STATE={};set(SK.CHECKS,'{}');renderSessionsPage();showToast('Checklist reset')});
-function render(){const now=new Date();const today=getDateInTz(now);const sorted=ALL_DATA.filter(e=>e.impact==='High'&&['USD','EUR','GBP'].includes(e.currency)).map(e=>({e,dt:parseDT(e.date,e.time)})).sort((a,b)=>a.dt-b.dt);const tI=[],wI=[];sorted.forEach(it=>{const pr=predict(it.e,it.dt);if(matches(it.e,pr,it.dt,today)){wI.push({e:it.e,pr,dt:it.dt});const ed=it.dt?getDateInTz(it.dt):it.e.date;if(ed===today||it.e.date===today)tI.push({e:it.e,pr,dt:it.dt})}});document.getElementById('today').innerHTML=tI.map(x=>card(x.e,x.pr,x.dt)).join('')||'<p class="sub">No events match filter for today.</p>';document.getElementById('week').innerHTML=wI.map(x=>card(x.e,x.pr,x.dt)).join('')||'<p class="sub">No events match filter this week.</p>';document.getElementById('titleToday').textContent=`TODAY (${today})`;document.getElementById('count').textContent=`Showing ${wI.length} | Mode: ${CURRENT_PRED}`;document.getElementById('status').textContent=`${sorted.length} high-impact events`;drawChart(wI);renderBT();updateSessionLive();renderBot();updateDiagnostics()}
-function updateClock(){const now=new Date();const up=ALL_DATA.filter(e=>e.impact==='High').map(e=>({e,dt:parseDT(e.date,e.time)})).filter(x=>x.dt&&x.dt>now).sort((a,b)=>a.dt-b.dt);if(!up.length){document.getElementById('clock').innerHTML='No upcoming high-impact events';return}const n=up[0];const s=Math.max(0,Math.floor((n.dt-now)/1000));document.getElementById('clock').innerHTML=`Next News in <b>${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s</b><br><span class="sub">${esc(n.e.currency)} ${esc(n.e.title)} • ${esc(fmtDT(n.dt,n.e.time))}</span>`}
+function renderBT(){const statsEl=byId('btStats');const listEl=byId('btList');if(!statsEl||!listEl)return;const now=new Date();const past=ALL_DATA.filter(e=>e.impact==='High'&&['USD','EUR','GBP'].includes(e.currency)).map(e=>({e,dt:parseDT(e.date,e.time)})).filter(x=>x.dt&&x.dt<now&&!isSpecial(x.e.time)&&x.e.actual&&String(x.e.actual).trim()!=='').sort((a,b)=>b.dt-a.dt).slice(0,30);let w=0,l=0,be=0,tot=0;Object.values(BT).forEach(r=>{tot++;if(r==='WIN')w++;else if(r==='LOSS')l++;else if(r==='BE')be++});const wr=(w+l)>0?Math.round(w/(w+l)*100):0;statsEl.innerHTML=`<div class="stat-card"><b>${tot}</b><span>Marked Trades</span></div><div class="stat-card"><b style="color:#22C55E">${w}</b><span>Wins</span></div><div class="stat-card"><b style="color:#EF4444">${l}</b><span>Losses</span></div><div class="stat-card"><b>${wr}%</b><span>Win Rate (Excl. BE)</span></div>`;const rows=past.filter(({e})=>{const cur=BT[btKey(e)]||'UNMARKED';return BT_FILTER==='ALL'||cur===BT_FILTER});if(!rows.length){listEl.innerHTML='<p class="sub">No released events match this backtest filter.</p>';return}listEl.innerHTML=rows.map(({e,dt})=>{const pr=predictNews(e,profile(e.title));const k=btKey(e);const cur=BT[k]||'';const dir=pr.cls==='buy'?'UP':pr.cls==='sell'?'DOWN':'WAIT';return `<div class="bt-row"><div><b>${esc(e.currency)} ${esc(e.title)}</b><br><span class="sub">${esc(fmtDT(dt,e.time))} | A: ${esc(e.actual)} F: ${esc(e.forecast)} | Bias: <b>${dir}</b> (${esc(pr.strength)})</span></div><div class="bt-btns"><button class="win ${cur==='WIN'?'active':''}" data-bt="${esc(k)}" data-res="WIN">WIN</button><button class="loss ${cur==='LOSS'?'active':''}" data-bt="${esc(k)}" data-res="LOSS">LOSS</button><button class="be ${cur==='BE'?'active':''}" data-bt="${esc(k)}" data-res="BE">BE</button></div></div>`}).join('')}
+byId('btList')?.addEventListener('click',ev=>{const b=ev.target.closest('[data-bt]');if(!b)return;const k=b.dataset.bt,r=b.dataset.res;if(BT[k]===r)delete BT[k];else BT[k]=r;set(SK.BT,JSON.stringify(BT));renderBT()});
+byId('exportBtBtn')?.addEventListener('click',()=>{const blob=new Blob([JSON.stringify(BT,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ian-predictor-backtest-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);showToast('Exported backtest JSON')});
+byId('importBtInput')?.addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(String(reader.result||'{}'));if(typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid');const clean={};Object.entries(parsed).forEach(([k,v])=>{if(['WIN','LOSS','BE'].includes(v)&&k.length<300)clean[k]=v});BT={...BT,...clean};set(SK.BT,JSON.stringify(BT));renderBT();showToast('Imported backtest records')}catch(e){showToast('Invalid JSON file')}};reader.readAsText(file);ev.target.value=''});
+byId('clearBacktestBtn')?.addEventListener('click',ev=>{const btn=ev.currentTarget;if(!btn.classList.contains('confirming')){btn.classList.add('confirming');btn.textContent='Click again to confirm';clearTimeout(clearBtTimer);clearBtTimer=setTimeout(()=>{btn.classList.remove('confirming');btn.textContent='Clear All'},3500);return}clearTimeout(clearBtTimer);btn.classList.remove('confirming');btn.textContent='Clear All';BT={};set(SK.BT,'{}');renderBT();showToast('Backtest journal cleared')});
+function renderSessionsPage(){const winEl=byId('sessionWindowsList');const chkEl=byId('checklistContainer');if(!winEl||!chkEl)return;const now0=new Date(),lon=getHourInTz(now0,'Europe/London'),ny=getHourInTz(now0,'America/New_York'),tok=getHourInTz(now0,'Asia/Tokyo');
+const windows=[
+{name:'Asian Session',hours:`09:00–16:00 Tokyo • ${eatSpan('Asia/Tokyo',9,'Asia/Tokyo',16)}`,active:inWin(tok,9,16),desc:'Tokyo & Sydney liquidity. Often builds range highs/lows for London sweeps.'},
+{name:'London Killzone',hours:`08:00–11:00 London • ${eatSpan('Europe/London',8,'Europe/London',11)}`,active:inWin(lon,8,11),desc:'High-probability stop hunt of Asian high/low followed by directional expansion.'},
+{name:'London Session',hours:`08:00–17:00 London • ${eatSpan('Europe/London',8,'Europe/London',17)}`,active:inWin(lon,8,17),desc:'European institutional flow and EUR/GBP macro releases.'},
+{name:'London / NY Overlap (Prime)',hours:`NY 08:00 → London 17:00 • ${eatSpan('America/New_York',8,'Europe/London',17)}`,active:ny>=8&&lon>=8&&lon<17,desc:'Peak daily volume on XAUUSD & BTCUSD. Major US economic releases hit here.'},
+{name:'New York Killzone',hours:`08:00–11:00 New York • ${eatSpan('America/New_York',8,'America/New_York',11)}`,active:inWin(ny,8,11),desc:'US data and equity open; displacement then retest setups.'},
+{name:'New York Session',hours:`08:00–17:00 New York • ${eatSpan('America/New_York',8,'America/New_York',17)}`,active:inWin(ny,8,17),desc:'US equities & Treasury yields drive Gold and Crypto trends.'},
+{name:'Between Sessions',hours:'Gaps (late NY / pre-London)',active:!inWin(tok,9,16)&&!inWin(lon,8,17)&&!inWin(ny,8,17),desc:'Thin liquidity between sessions. Avoid new entries.'}];winEl.innerHTML=windows.map(w=>`<div class="session-card ${w.active?'current':''}"><div class="row" style="justify-content:space-between"><b>${esc(w.name)} ${w.active?'<span style="color:var(--green)">● ACTIVE</span>':''}</b><span class="sub">${esc(w.hours)}</span></div><div class="sub" style="margin-top:4px">${esc(w.desc)}</div></div>`).join('');chkEl.innerHTML=DEFAULT_CHECKS.map((txt,i)=>`<label><input type="checkbox" data-chk="${i}" ${CHECK_STATE[i]?'checked':''}><span>${esc(txt)}</span></label>`).join('')}
+byId('checklistContainer')?.addEventListener('change',ev=>{const cb=ev.target.closest('[data-chk]');if(!cb)return;CHECK_STATE[cb.dataset.chk]=cb.checked;set(SK.CHECKS,JSON.stringify(CHECK_STATE))});
+byId('resetChecklistBtn')?.addEventListener('click',()=>{CHECK_STATE={};set(SK.CHECKS,'{}');renderSessionsPage();showToast('Checklist reset')});
+function render(){
+  try{
+    const now=new Date();const today=getDateInTz(now);
+    const sorted=ALL_DATA.filter(e=>e.impact==='High'&&['USD','EUR','GBP'].includes(e.currency)).map(e=>({e,dt:parseDT(e.date,e.time)})).sort((a,b)=>(a.dt||0)-(b.dt||0));
+    const tI=[],wI=[];
+    sorted.forEach(it=>{const pr=predict(it.e,it.dt);if(matches(it.e,pr,it.dt,today)){wI.push({e:it.e,pr,dt:it.dt});const ed=(it.dt&&!isSpecial(it.e.time))?getDateInTz(it.dt):it.e.date;if(ed===today)tI.push({e:it.e,pr,dt:it.dt})}});
+    if(byId('today'))byId('today').innerHTML=tI.map(x=>card(x.e,x.pr,x.dt)).join('')||'<p class="sub">No events match filter for today.</p>';
+    if(byId('week'))byId('week').innerHTML=wI.map(x=>card(x.e,x.pr,x.dt)).join('')||'<p class="sub">No events match filter this week.</p>';
+    if(byId('titleToday'))byId('titleToday').textContent=`TODAY (${today})`;
+    if(byId('count'))byId('count').textContent=`Showing ${wI.length} | Mode: ${CURRENT_PRED}`;
+    if(byId('status'))byId('status').textContent=`${sorted.length} high-impact events`;
+    drawChart(wI);renderBT();updateSessionLive();renderBot();renderAI();updateDiagnostics();
+  }catch(e){updateSessionLive();renderBot();renderAI();updateDiagnostics()}
+}
+function updateClock(){const el=byId('clock');if(!el)return;if(!ALL_DATA.length){el.textContent='No calendar events loaded';return}const now=new Date();const up=ALL_DATA.filter(e=>e.impact==='High').map(e=>({e,dt:parseDT(e.date,e.time)})).filter(x=>x.dt&&x.dt>now&&!isSpecial(x.e.time)).sort((a,b)=>a.dt-b.dt);if(!up.length){el.innerHTML='No upcoming high-impact events';return}const n=up[0];const s=Math.max(0,Math.floor((n.dt-now)/1000));el.innerHTML=`Next News in <b>${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s</b><br><span class="sub">${esc(n.e.currency)} ${esc(n.e.title)} • ${esc(fmtDT(n.dt,n.e.time))}</span>`}
 function chime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;[659,880,1046].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,now+i*0.14);g.gain.setValueAtTime(0.001,now+i*0.14);g.gain.exponentialRampToValueAtTime(0.18,now+i*0.14+0.02);g.gain.exponentialRampToValueAtTime(0.0001,now+i*0.14+0.28);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*0.14);o.stop(now+i*0.14+0.3)})}catch(e){}}
-function checkAlerts(){if(!SOUND&&!NOTIFY)return;const lead=parseInt(document.getElementById('alertLead').value)||10;const now=new Date();let trig=false;ALL_DATA.filter(e=>e.impact==='High').forEach(e=>{const dt=parseDT(e.date,e.time);if(!dt)return;const diff=dt-now;const k=`UP|${e.date}|${e.time}|${e.title}`;if(diff>0&&diff<=lead*60000&&!NOTIFIED.has(k)){NOTIFIED.add(k);trig=true;if(NOTIFY&&Notification.permission==='granted'){new Notification(`Upcoming ${e.currency} News`,{body:`${e.title} at ${fmtDT(dt,e.time)}`})}}});if(trig&&SOUND)chime()}
-function updateDiagnostics(){const dot=document.getElementById('feedDot');const badge=document.getElementById('feedBadge');const diag=document.getElementById('diagText');const isLive=DATA_LABEL==='Live Feed';dot.classList.toggle('warn',!isLive);badge.textContent=DATA_LABEL;if(diag){diag.textContent=`Source: ${DATA_LABEL} | Events loaded: ${ALL_DATA.length} | Last sync: ${LAST_SYNC?new Date(LAST_SYNC).toLocaleString():'Never'}`}}
-async function load(){const urls=['https://api.allorigins.win/raw?url=https%3A%2F%2Fnfs.faireconomy.media%2Fff_calendar_thisweek.json','https://nfs.faireconomy.media/ff_calendar_thisweek.json','https://api.codetabs.com/v1/proxy?quest=https://nfs.faireconomy.media/ff_calendar_thisweek.json'];for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const d=await r.json();if(!Array.isArray(d)||!d.length)continue;ALL_DATA=d;DATA_LABEL='Live Feed';LAST_SYNC=new Date().toISOString();set(SK.CACHE,JSON.stringify(d));set(SK.CACHE_M,JSON.stringify({syncedAt:LAST_SYNC}));updateClock();checkAlerts();render();return}catch(e){}}try{const c=JSON.parse(get(SK.CACHE)||'[]');if(c.length){ALL_DATA=c;DATA_LABEL='Cached Fallback';LAST_SYNC=JSON.parse(get(SK.CACHE_M)||'{}').syncedAt}else{DATA_LABEL='Unavailable';document.getElementById('today').innerHTML='<p class="sub">Failed to load economic calendar feed.</p>';updateDiagnostics();return}}catch(_){return}updateClock();checkAlerts();render()}
-// NEW: Live Ticker - Binance for BTC + PAXG (Gold proxy) + EURUSD via exchangerate
+function checkAlerts(){if(!SOUND&&!NOTIFY)return;const lead=parseInt(byId('alertLead')?.value||'10',10)||10;const now=new Date();let trig=false;ALL_DATA.filter(e=>e.impact==='High').forEach(e=>{const dt=parseDT(e.date,e.time);if(!dt||isSpecial(e.time))return;const diff=dt-now;const k=`UP|${e.date}|${e.time}|${e.title}`;if(diff>0&&diff<=lead*60000&&!NOTIFIED.has(k)){NOTIFIED.add(k);trig=true;if(NOTIFY&&Notification.permission==='granted'){new Notification(`Upcoming ${e.currency} News`,{body:`${e.title} at ${fmtDT(dt,e.time)}`})}}});if(trig&&SOUND)chime()}
+function updateDiagnostics(){const dot=byId('feedDot');const badge=byId('feedBadge');const diag=byId('diagText');const isLive=DATA_LABEL==='Calendar Feed';if(dot)dot.classList.toggle('warn',!isLive);if(badge)badge.textContent=DATA_LABEL;if(diag)diag.textContent='Source: '+DATA_LABEL+' | Events loaded: '+ALL_DATA.length+' | Last sync: '+(LAST_SYNC?new Date(LAST_SYNC).toLocaleString():'Never')+(FEED_ERROR?' | Last error: '+FEED_ERROR:'')}
+function normEvent(e){return applyAct(normEvent0(e))}
+function normEvent0(e){const o={...e};o.currency=e.currency||e.country||'';if(o.actual===undefined)o.actual=null;if(typeof e.date==='string'&&e.date.includes('T')){const d=new Date(e.date.replace(/([+-]\d{2})(\d{2})$/,'$1:$2'));if(!isNaN(d)){const m=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));o.date=`${m.year}-${m.month}-${m.day}`;o.time=`${String(parseInt(m.hour,10)%24).padStart(2,'0')}:${m.minute}`}}return o}
+let FEED_LOAD_PROMISE=null;
+async function load(){
+  if(FEED_LOAD_PROMISE)return FEED_LOAD_PROMISE;
+  FEED_LOAD_PROMISE=(async()=>{
+    const now=Date.now();
+    let meta={};
+    try{meta=JSON.parse(get(SK.CACHE_M)||'{}')||{}}catch(_){meta={}}
+    let cached=[];
+    try{const c=JSON.parse(get(SK.CACHE)||'[]');if(Array.isArray(c))cached=c}catch(_){}
+    const lastAttempt=Number(meta.lastAttempt)||0;
+    const lastSuccess=Number(meta.lastSuccessAt)||0;
+    const minGap=now-lastSuccess<60*60*1000?60*60*1000:5*60*1000;
+    if(now-lastAttempt<minGap){
+      if(cached.length){ALL_DATA=cached.map(normEvent);DATA_LABEL='Cached Calendar';LAST_SYNC=meta.syncedAt||null}
+      else{ALL_DATA=[];DATA_LABEL='Calendar Refresh Cooling Down';LAST_SYNC=null}
+      updateClock();render();return;
+    }
+    meta.lastAttempt=now;
+    set(SK.CACHE_M,JSON.stringify(meta));
+    FEED_ERROR='';
+    const feed='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+    const customProxy=(get('ian_proxy')||'').trim();const urls=[...(customProxy?[customProxy+encodeURIComponent(feed)]:[]),
+      'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),
+      'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(feed)
+    ];
+    for(const u of urls){
+      try{
+        const r=await fetch(u,{cache:'no-store'});
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        const d=await r.json();
+        if(!Array.isArray(d)||!d.length)throw new Error('Calendar response was empty or not JSON');
+        ALL_DATA=d.map(normEvent);
+        DATA_LABEL='Calendar Feed';
+        LAST_SYNC=new Date().toISOString();
+        FEED_ERROR='';
+        set(SK.CACHE,JSON.stringify(d));
+        set(SK.CACHE_M,JSON.stringify({lastAttempt:now,lastSuccessAt:now,syncedAt:LAST_SYNC}));
+        updateClock();checkAlerts();render();return;
+      }catch(e){FEED_ERROR=e?.message||'Request failed'}
+    }
+    if(cached.length){
+      ALL_DATA=cached.map(normEvent);
+      DATA_LABEL='Cached Calendar';
+      LAST_SYNC=meta.syncedAt||null;
+    }else{
+      ALL_DATA=[];
+      DATA_LABEL='Calendar Feed Error';
+      LAST_SYNC=null;
+    }
+    updateClock();render();
+  })();
+  try{return await FEED_LOAD_PROMISE}
+  finally{FEED_LOAD_PROMISE=null}
+}
 async function loadTicker(){
   try{
-    const [btc,paxg,eur] = await Promise.all([
-      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').then(r=>r.json()).catch(()=>null),
-      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT').then(r=>r.json()).catch(()=>null),
-      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=EURUSDT').then(r=>r.json()).catch(()=>null)
+    let [btc,paxg,eur]=await Promise.all([
+      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT').then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=EURUSDT').then(r=>r.ok?r.json():null).catch(()=>null)
     ]);
-    const fmt=(o)=> o ? `${parseFloat(o.lastPrice).toLocaleString(undefined,{maximumFractionDigits:2})} <span class="${parseFloat(o.priceChangePercent)>=0?'up':'down'}">${parseFloat(o.priceChangePercent)>=0?'▲':'▼'} ${Math.abs(parseFloat(o.priceChangePercent)).toFixed(2)}%</span>` : '—';
-    const html = `<span><b>XAUUSD (PAXG):</b> ${fmt(paxg)}</span><span><b>BTCUSD:</b> ${fmt(btc)}</span><span><b>EURUSD:</b> ${fmt(eur)}</span><span style="color:#94A3B8">IAN PREDICTOR V2.1 • LIVE</span> `;
-    document.getElementById('tickerInner').innerHTML = html + html; // duplicate for seamless scroll
-  }catch(e){ document.getElementById('tickerInner').textContent = 'Live prices unavailable — check connection'; }
+    if(!btc||!paxg){
+      const cg=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd&include_24hr_change=true').then(r=>r.ok?r.json():null).catch(()=>null);
+      if(cg){
+        if(!btc&&cg.bitcoin)btc={lastPrice:cg.bitcoin.usd,priceChangePercent:cg.bitcoin.usd_24h_change};
+        if(!paxg&&cg['pax-gold'])paxg={lastPrice:cg['pax-gold'].usd,priceChangePercent:cg['pax-gold'].usd_24h_change};
+      }
+    }
+    LIVE_PRICES.BTCUSD=btc?{price:parseFloat(btc.lastPrice),pct:parseFloat(btc.priceChangePercent)}:null;
+    LIVE_PRICES.XAUUSD=paxg?{price:parseFloat(paxg.lastPrice),pct:parseFloat(paxg.priceChangePercent)}:null;
+    LIVE_PRICES.EURUSDT=eur?{price:parseFloat(eur.lastPrice),pct:parseFloat(eur.priceChangePercent)}:null;
+    const fmt=o=>o?`${parseFloat(o.lastPrice).toLocaleString(undefined,{maximumFractionDigits:2})} <span class="${parseFloat(o.priceChangePercent)>=0?'up':'down'}">${parseFloat(o.priceChangePercent)>=0?'▲':'▼'} ${Math.abs(parseFloat(o.priceChangePercent)).toFixed(2)}%</span>`:'—';
+    const html=`<span><b>XAU (PAXG proxy):</b> ${fmt(paxg)}</span><span><b>BTCUSD:</b> ${fmt(btc)}</span><span><b>EUR/USDT (Bin):</b> ${fmt(eur)}</span><span style="color:#94A3B8">IAN PREDICTOR V2.7 • LIVE</span> `;
+    if(byId('tickerInner'))byId('tickerInner').innerHTML=html+html;
+    renderBot();
+    renderAI();
+  }catch(e){
+    if(byId('tickerInner'))byId('tickerInner').textContent='Live prices unavailable — check connection';
+  }
 }
-loadTicker(); setInterval(loadTicker,30000);
-function syncUI(){document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.f===CURRENT_FILTER));document.getElementById('predModeSelect').value=CURRENT_PRED;document.getElementById('sessionPresetSelect').value=CURRENT_SESS;document.getElementById('sessPrimaryStart').value=CUST.primaryStart;document.getElementById('sessPrimaryEnd').value=CUST.primaryEnd;document.getElementById('sessPrimaryName').value=CUST.primaryName;document.getElementById('sessSecondaryStart').value=CUST.secondaryStart;document.getElementById('sessSecondaryEnd').value=CUST.secondaryEnd;document.getElementById('sessCustomNote').value=CUST.note;document.getElementById('tzSelect').value=CURRENT_TZ;document.getElementById('tzSelectQuick').value=CURRENT_TZ;document.getElementById('alertLead').value=get(SK.LEAD)||'10';document.getElementById('tvSymbolSelect').value=TV_SYM;document.getElementById('tvIntervalSelect').value=TV_INT;document.getElementById('soundBtn').textContent=SOUND?'Sound Chime: ON':'Sound Chime: OFF';document.getElementById('soundBtn').classList.toggle('active',SOUND);document.getElementById('notifyBtn').textContent=NOTIFY?'Desktop Notify: ON':'Desktop Notify: OFF';document.getElementById('notifyBtn').classList.toggle('active',NOTIFY);document.querySelectorAll('[data-chart-h]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.chartH)===CHART_H))}
+function syncUI(){
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.f===CURRENT_FILTER));
+  if(byId('predModeSelect'))byId('predModeSelect').value=CURRENT_PRED;
+  if(byId('candleTfSelect'))byId('candleTfSelect').value=CANDLE_TF;
+  if(byId('sessionPresetSelect'))byId('sessionPresetSelect').value=CURRENT_SESS;
+  if(byId('sessPrimaryStart'))byId('sessPrimaryStart').value=CUST.primaryStart;
+  if(byId('sessPrimaryEnd'))byId('sessPrimaryEnd').value=CUST.primaryEnd;
+  if(byId('sessPrimaryName'))byId('sessPrimaryName').value=CUST.primaryName;
+  if(byId('sessSecondaryStart'))byId('sessSecondaryStart').value=CUST.secondaryStart;
+  if(byId('sessSecondaryEnd'))byId('sessSecondaryEnd').value=CUST.secondaryEnd;
+  if(byId('sessCustomNote'))byId('sessCustomNote').value=CUST.note;
+  if(byId('tzSelect'))byId('tzSelect').value=CURRENT_TZ;
+  if(byId('tzSelectQuick'))byId('tzSelectQuick').value=CURRENT_TZ;
+  if(byId('alertLead'))byId('alertLead').value=get(SK.LEAD)||'10';
+  if(byId('tvSymbolSelect'))byId('tvSymbolSelect').value=TV_SYM;
+  if(byId('tvIntervalSelect'))byId('tvIntervalSelect').value=TV_INT;
+  if(byId('soundBtn')){byId('soundBtn').textContent=SOUND?'Sound Chime: ON':'Sound Chime: OFF';byId('soundBtn').classList.toggle('active',SOUND)}
+  if(byId('notifyBtn')){byId('notifyBtn').textContent=NOTIFY?'Desktop Notify: ON':'Desktop Notify: OFF';byId('notifyBtn').classList.toggle('active',NOTIFY)}
+  document.querySelectorAll('[data-chart-h]').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.chartH,10)===CHART_H));
+}
+let ACTIVE_BOT='AI';
+function getBotBiasForAsset(asset){
+  const now=new Date();
+  const today=getDateInTz(now);
+  const s=getSess(now);
+  const news=buildNewsBotEntries().filter(x=>x.pair===asset);
+  const newsCount=news.length;
+  const buyCount=news.filter(x=>x.pr.cls==='buy').length;
+  const sellCount=news.filter(x=>x.pr.cls==='sell').length;
+  const newsDir=buyCount>sellCount?'BUY':sellCount>buyCount?'SELL':'FLAT';
+  const goldShut=asset==='XAUUSD'&&!goldMarketOpen();const st=goldShut?null:LIVE_CANDLES[asset];
+  const tick=goldShut?null:LIVE_PRICES[asset];
+  const structDir=st&&(st.cls==='buy'||st.cls==='sell')?st.cls.toUpperCase():'FLAT';
+  const trendDir=structDir!=='FLAT'?structDir:(tick?(tick.pct>=(asset==='XAUUSD'?0.3:1.0)?'BUY':tick.pct<=(asset==='XAUUSD'?-0.3:-1.0)?'SELL':'FLAT'):'UNKNOWN');
+  const highVol=tick&&Math.abs(tick.pct)>=(asset==='XAUUSD'?1.5:3.5);
+  const fearHeadlines=fearActive();
+  let bull=(newsDir==='BUY'?1:0)+(trendDir==='BUY'?1:0);
+  let bear=(newsDir==='SELL'?1:0)+(trendDir==='SELL'?1:0);
+  const calm=!(fearHeadlines||highVol);
+  const lead=bull>bear?'BUY':bear>bull?'SELL':null;
+  const dirPts=Math.max(bull,bear);
+  let topScore=lead?dirPts:0;
+  if(lead&&s.prime)topScore+=1;
+  if(lead&&calm)topScore+=1;
+  let verdict='CONFLUENCE — WAIT (LOW ALIGNMENT)';
+  if(bull>0&&bull===bear)verdict='CONFLUENCE — CONFLICTING SIGNALS (WAIT)';
+  else if(lead&&dirPts===2&&topScore>=3)verdict=`CONFLUENCE — STRONG ${lead} BIAS (${topScore}/4)`;
+  else if(lead&&topScore>=2)verdict=`CONFLUENCE — MODERATE ${lead} BIAS (${topScore}/4)`;
+  else if(lead&&topScore===1)verdict=`CONFLUENCE — EARLY ${lead} BIAS (${topScore}/4)`;
+  const structDetail=st?`${st.reason} (EMA:${st.emaDir}, Range:${st.structDir})`:goldShut?'XAUUSD market closed — PAXG weekend moves ignored':`24h move ${tick?tick.pct.toFixed(2)+'%':'loading...'}`;
+  if(ACTIVE_BOT==='NEWS')return{title:`${asset} NEWS BOT`,bias:newsDir==='FLAT'?'WAIT':newsDir+' BIAS',why:`NEWS BOT: ${newsCount} news signals (${buyCount} BUY / ${sellCount} SELL).`,wait:'Wait for news candle to close, then M15 break + retest.',risk:'High risk during news. Do not enter in first 1 minute.'};
+  if(ACTIVE_BOT==='TREND')return{title:`${asset} TREND BOT`,bias:trendDir==='UNKNOWN'?'WAIT - NO PRICE':trendDir+' BIAS',why:`TREND BOT (${st?st.interval:CANDLE_TF}): ${structDetail}.`,wait:'Wait for pullback to structure + M15 confirmation.',risk:'If price invalidates recent swing or EMA flips, bias is cancelled.'};
+  if(ACTIVE_BOT==='SCALP')return{title:`${asset} SCALP BOT`,bias:'SCALP - WAIT FOR SETUP',why:'SCALP BOT: Best for quick M5 moves after a sweep.',wait:'Wait for liquidity sweep of Asian high/low, then M5 retest.',risk:'Small size only. Tight stop.'};
+  if(ACTIVE_BOT==='SESSION')return{title:`${asset} SESSION BOT`,bias:'SESSION - '+s.n.toUpperCase(),why:`SESSION BOT: Current session is ${s.n}.`,wait:'Trade only in direction of session + candle/news bias.',risk:'Outside prime hours = chop.'};
+  if(ACTIVE_BOT==='FEAR')return{title:`${asset} FEAR BOT`,bias:fearHeadlines?'FEAR - CAUTION':'FEAR - CALM',why:fearHeadlines?`FEAR BOT: ${FEAR_MODE==='ON'?'Manual override ON.':'Fear-headline flow elevated ('+FEAR_N+' matches in 1h via '+FEAR_SRC+').'} Gold volatile.`:`FEAR BOT: Headline flow calm (${FEAR_N} matches in 1h, source: ${FEAR_SRC||'loading'}).`,wait:fearHeadlines?'Wait for fear to cool. Do not chase spikes.':'Trade normal plan.',risk:'Fear spikes reverse fast.'};
+  return{title:`${asset} CONFLUENCE BOT`,bias:verdict,why:`News: ${newsDir} (${newsCount} signals) • Structure (${st?st.interval:CANDLE_TF}): ${structDetail} • Session: ${s.n} (${s.prime?'Prime':'Not prime'}) • Volatility: ${calm?'Calm':'Elevated'}${fearHeadlines?' • Fear headlines today':''}.`,wait:lead?'Wait for pullback + M15 confirmation in '+lead+' direction. Do not chase.':'Wait for EMA/range structure alignment or high-impact release. No trade is also a trade.',risk:'Risk max 1%. If bias flips, exit. Not financial advice.'};
+}
+function getBotBias(){return getBotBiasForAsset('XAUUSD')}
+function renderAI(){
+  const xau=getBotBiasForAsset('XAUUSD');
+  const btc=getBotBiasForAsset('BTCUSD');
+  const s=getSess(new Date());
+  const el=byId('aiText');const meta=byId('aiMeta');if(!el)return;
+  el.innerHTML=`<b style="color:var(--gold)">${esc(xau.title)} — ${esc(xau.bias)}</b><br><b>Why:</b> ${esc(xau.why)}<br><b>What to wait for:</b> ${esc(xau.wait)}<br><b>Risk:</b> ${esc(xau.risk)}<br><br><b style="color:var(--gold)">${esc(btc.title)} — ${esc(btc.bias)}</b><br><b>Why:</b> ${esc(btc.why)}<br><b>What to wait for:</b> ${esc(btc.wait)}<br><b>Risk:</b> ${esc(btc.risk)}`;
+  if(meta)meta.textContent='Bot: '+ACTIVE_BOT+' • TF: '+CANDLE_TF+' • Session: '+s.n+' • Volatility is '+(LIVE_PRICES.XAUUSD&&Math.abs(LIVE_PRICES.XAUUSD.pct)>=1.5?'elevated':'calm')+' • '+new Date().toLocaleTimeString();
+}
+function setActiveBot(bot){ACTIVE_BOT=bot;document.querySelectorAll('#botTabs .bot-tab').forEach(b=>{b.classList.toggle('active',b.dataset.bot===bot&&bot!=='AI');b.classList.toggle('ai-active',b.dataset.bot===bot&&bot==='AI')});renderAI();renderBot()}
+document.querySelectorAll('#botTabs .bot-tab').forEach(b=>b.addEventListener('click',()=>setActiveBot(b.dataset.bot)));
+byId('candleTfSelect')?.addEventListener('change',ev=>{CANDLE_TF=ev.target.value;set(SK.CTF,CANDLE_TF);loadCandles(CANDLE_TF);showToast(`Normal candles switched to ${CANDLE_TF}`)});
+byId('askAiBtn')?.addEventListener('click',()=>{renderAI();showToast('Confluence bot updated')});
+byId('aiExplainBtn')?.addEventListener('click',()=>{renderAI();showToast(getBotBias().why)});
 document.querySelectorAll('.nav-tab').forEach(tab=>tab.addEventListener('click',()=>navigateTo(tab.dataset.page)));
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{CURRENT_FILTER=b.dataset.f;set(SK.FILTER,CURRENT_FILTER);syncUI();render()}));
-document.getElementById('predModeSelect').addEventListener('change',ev=>{CURRENT_PRED=ev.target.value;set(SK.PRED,CURRENT_PRED);render()});
-document.getElementById('sessionPresetSelect').addEventListener('change',ev=>{CURRENT_SESS=ev.target.value;set(SK.SESS,CURRENT_SESS);render();renderSessionsPage()});
-document.getElementById('searchInput').addEventListener('input',ev=>{SEARCH=ev.target.value.trim().toLowerCase();render()});
+byId('predModeSelect')?.addEventListener('change',ev=>{CURRENT_PRED=ev.target.value;set(SK.PRED,CURRENT_PRED);render()});
+byId('sessionPresetSelect')?.addEventListener('change',ev=>{CURRENT_SESS=ev.target.value;set(SK.SESS,CURRENT_SESS);render();renderSessionsPage()});
+byId('searchInput')?.addEventListener('input',ev=>{SEARCH=ev.target.value.trim().toLowerCase();render()});
 function setTimezone(tz){CURRENT_TZ=tz;set(SK.TZ,tz);syncUI();updateClock();render();if(CURRENT_PAGE==='charts')renderTV()}
-document.getElementById('tzSelect').addEventListener('change',ev=>setTimezone(ev.target.value));
-document.getElementById('tzSelectQuick').addEventListener('change',ev=>setTimezone(ev.target.value));
-document.getElementById('alertLead').addEventListener('change',ev=>set(SK.LEAD,ev.target.value));
-document.getElementById('soundBtn').addEventListener('click',()=>{SOUND=!SOUND;set(SK.SOUND,String(SOUND));syncUI();if(SOUND)chime()});
-document.getElementById('notifyBtn').addEventListener('click',async()=>{if(!('Notification' in window)){showToast('Browser notifications not supported');return}if(!NOTIFY){const p=await Notification.requestPermission();if(p==='granted'){NOTIFY=true;set(SK.NOTIFY,'true');syncUI();showToast('Desktop alerts enabled')}}else{NOTIFY=false;set(SK.NOTIFY,'false');syncUI()}});
-document.getElementById('testSoundBtn').addEventListener('click',()=>chime());
+byId('tzSelect')?.addEventListener('change',ev=>setTimezone(ev.target.value));
+byId('tzSelectQuick')?.addEventListener('change',ev=>setTimezone(ev.target.value));
+byId('alertLead')?.addEventListener('change',ev=>set(SK.LEAD,ev.target.value));
+byId('soundBtn')?.addEventListener('click',()=>{SOUND=!SOUND;set(SK.SOUND,String(SOUND));syncUI();if(SOUND)chime()});
+byId('notifyBtn')?.addEventListener('click',async()=>{if(!('Notification' in window)){showToast('Browser notifications not supported');return}if(!NOTIFY){const p=await Notification.requestPermission();if(p==='granted'){NOTIFY=true;set(SK.NOTIFY,'true');syncUI();showToast('Desktop alerts enabled')}}else{NOTIFY=false;set(SK.NOTIFY,'false');syncUI()}});
+byId('testSoundBtn')?.addEventListener('click',()=>chime());
 document.querySelectorAll('[data-bot-dir]').forEach(b=>b.addEventListener('click',()=>{BOT_DIR_FILTER=b.dataset.botDir;document.querySelectorAll('[data-bot-dir]').forEach(x=>x.classList.toggle('active',x===b));renderBot()}));
 document.querySelectorAll('[data-bot-pair-filter]').forEach(b=>b.addEventListener('click',()=>{BOT_PAIR_FILTER=b.dataset.botPairFilter;document.querySelectorAll('[data-bot-pair-filter]').forEach(x=>x.classList.toggle('active',x===b));renderBot()}));
-document.getElementById('tvSymbolSelect').addEventListener('change',ev=>{TV_SYM=ev.target.value;set(SK.SYM,TV_SYM);renderTV()});
-document.getElementById('tvIntervalSelect').addEventListener('change',ev=>{TV_INT=ev.target.value;set(SK.INT,TV_INT);renderTV()});
-document.querySelectorAll('[data-chart-h]').forEach(b=>b.addEventListener('click',()=>{CHART_H=parseInt(b.dataset.chartH);set(SK.CHARTH,String(CHART_H));syncUI();renderTV()}));
+byId('tvSymbolSelect')?.addEventListener('change',ev=>{TV_SYM=ev.target.value;set(SK.SYM,TV_SYM);renderTV()});
+byId('tvIntervalSelect')?.addEventListener('change',ev=>{TV_INT=ev.target.value;set(SK.INT,TV_INT);renderTV()});
+document.querySelectorAll('[data-chart-h]').forEach(b=>b.addEventListener('click',()=>{CHART_H=parseInt(b.dataset.chartH,10);set(SK.CHARTH,String(CHART_H));syncUI();renderTV()}));
 document.querySelectorAll('[data-bt-filter]').forEach(b=>b.addEventListener('click',()=>{BT_FILTER=b.dataset.btFilter;document.querySelectorAll('[data-bt-filter]').forEach(x=>x.classList.toggle('active',x===b));renderBT()}));
-['sessPrimaryStart','sessPrimaryEnd','sessPrimaryName','sessSecondaryStart','sessSecondaryEnd','sessCustomNote'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{CUST={primaryStart:parseInt(document.getElementById('sessPrimaryStart').value)||15,primaryEnd:parseInt(document.getElementById('sessPrimaryEnd').value)||18,primaryName:document.getElementById('sessPrimaryName').value,secondaryStart:parseInt(document.getElementById('sessSecondaryStart').value)||19,secondaryEnd:parseInt(document.getElementById('sessSecondaryEnd').value)||22,note:document.getElementById('sessCustomNote').value};set(SK.CUST,JSON.stringify(CUST));render()})});
-document.getElementById('forceSyncBtn').addEventListener('click',()=>{load();showToast('Syncing live feed...')});
-document.getElementById('clearCacheBtn').addEventListener('click',()=>{localStorage.removeItem(SK.CACHE);localStorage.removeItem(SK.CACHE_M);showToast('Cached feed cleared');load()});
-syncUI();renderSessionsPage();const initialHash=location.hash.replace('#','');if(initialHash)navigateTo(initialHash);load();setInterval(load,60000);setInterval(updateClock,1000);setInterval(updateSessionLive,60000);updateSessionLive();
+['sessPrimaryStart','sessPrimaryEnd','sessPrimaryName','sessSecondaryStart','sessSecondaryEnd','sessCustomNote'].forEach(id=>{byId(id)?.addEventListener('input',()=>{CUST={primaryStart:numVal('sessPrimaryStart',15),primaryEnd:numVal('sessPrimaryEnd',18),primaryName:byId('sessPrimaryName').value,secondaryStart:numVal('sessSecondaryStart',19),secondaryEnd:numVal('sessSecondaryEnd',22),note:byId('sessCustomNote').value};set(SK.CUST,JSON.stringify(CUST));render()})});
+byId('forceSyncBtn')?.addEventListener('click',()=>{try{localStorage.removeItem(SK.CACHE_M)}catch(_){}load();showToast('Refreshing calendar feed...')});
+byId('clearCacheBtn')?.addEventListener('click',()=>{try{localStorage.removeItem(SK.CACHE);localStorage.removeItem(SK.CACHE_M)}catch(_){}showToast('Cached feed cleared');load()});
+/* ===== v2.7 additions ===== */
+const SK_ACT='ian_actuals';let ACT={};try{ACT=JSON.parse(get(SK_ACT)||'{}')}catch(e){ACT={}}
+function applyAct(o){if(o._orig===undefined)o._orig=o.actual;const k=`${o.date}|${o.time}|${o.currency}|${o.title}`;o.actual=ACT[k]!==undefined?ACT[k]:o._orig;return o}
+function actRow(e){if(isSpecial(e.time))return '';const k=`${e.date}|${e.time}|${e.currency}|${e.title}`;const has=ACT[k]!==undefined;const o=e._orig;if(!has&&o!=null&&String(o).trim()!=='')return '';return `<div class="act-row"><input class="act-in" data-act-in="${esc(k)}" placeholder="Enter actual (e.g. 3.1% or 250K)" value="${esc(has?ACT[k]:'')}"><button type="button" class="mini-btn" data-act-set="${esc(k)}">${has?'Update':'Set actual'}</button>${has?`<button type="button" class="mini-btn" data-act-clear="${esc(k)}">Clear</button>`:''}</div>`}
+function saveAct(k,v){v=String(v||'').trim();if(v)ACT[k]=v;else delete ACT[k];set(SK_ACT,JSON.stringify(ACT));ALL_DATA.forEach(applyAct);render();showToast(v?'Actual saved — bias recalculated':'Manual actual cleared')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act-set],[data-act-clear]');if(!b)return;const k=b.dataset.actSet||b.dataset.actClear;saveAct(k,b.dataset.actClear!==undefined?'':b.closest('.act-row').querySelector('input').value)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-act-in]'))saveAct(ev.target.dataset.actIn,ev.target.value)});
+function goldMarketOpen(d=new Date()){const w=d.getUTCDay(),h=d.getUTCHours();if(w===6)return false;if(w===5&&h>=21)return false;if(w===0&&h<23)return false;return true}
+let FEAR_MODE=get('ian_fear')||'AUTO',FEAR_N=0,FEAR_SRC='';const FEAR_THRESHOLD=20;
+function fearActive(){if(FEAR_MODE==='ON')return true;if(FEAR_MODE==='OFF')return false;return FEAR_N>=FEAR_THRESHOLD}
+async function loadHeadlines(){try{const q=encodeURIComponent('(airstrike OR missile OR "bank collapse" OR "emergency meeting" OR "flash crash") sourcelang:english');const r=await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${q}&mode=artlist&maxrecords=75&timespan=1h&format=json&sort=datedesc`,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();FEAR_N=(d.articles||[]).length;FEAR_SRC='GDELT'}catch(e){FEAR_N=0;FEAR_SRC='unavailable'}renderBot();renderAI()}
+if(byId('fearModeSelect')){byId('fearModeSelect').value=FEAR_MODE;byId('fearModeSelect').addEventListener('change',ev=>{FEAR_MODE=ev.target.value;set('ian_fear',FEAR_MODE);renderBot();renderAI()})}
+if(byId('proxyInput')){byId('proxyInput').value=get('ian_proxy')||'';byId('proxyInput').addEventListener('change',ev=>{set('ian_proxy',ev.target.value.trim());try{localStorage.removeItem(SK.CACHE_M)}catch(_){}load();showToast('Feed proxy saved')})}
+window.addEventListener('resize',()=>{if(CURRENT_PAGE==='charts')render()});
+/* ===== end v2.7 additions ===== */
+syncUI();renderSessionsPage();updateSessionLive();updateClock();renderBot();renderAI();updateDiagnostics();
+const initialHash=location.hash.replace('#','');if(initialHash)navigateTo(initialHash);
+load();loadTicker();loadCandles(CANDLE_TF);loadHeadlines();setInterval(loadHeadlines,600000);
+setInterval(load,60000);setInterval(updateClock,1000);setInterval(checkAlerts,30000);setInterval(updateSessionLive,60000);setInterval(loadTicker,30000);setInterval(()=>loadCandles(CANDLE_TF),30000);
 </script>
 </body>
 </html>
