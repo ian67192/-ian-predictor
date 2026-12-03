@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IAN PREDICTOR V2.7 — Multi-Page XAU & BTC Suite</title>
+<title>Ikilo — Multi-Page XAU & BTC Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#0B1220;--panel:#111827;--card:#1E293B;--border:#334155;--gold:#FBBF24;--gold-dark:#D97706;--green:#22C55E;--red:#EF4444;--teal:#14B8A6;--text:#F8FAFC;--muted:#94A3B8}
@@ -121,13 +122,38 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
 .ai-line{font-size:14px;line-height:1.6;color:#E2E8F0}
 .ai-meta{font-size:12px;color:#94A3B8;margin-top:8px}
 .act-row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.act-in{background:#0B1220;color:#F8FAFC;border:1px solid #475569;border-radius:8px;padding:5px 9px;font-size:12px;width:190px}</style>
+.act-in{background:#0B1220;color:#F8FAFC;border:1px solid #475569;border-radius:8px;padding:5px 9px;font-size:12px;width:190px}
+.sb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sb-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:700px){.sb-cards{grid-template-columns:1fr}}
+.sb-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+.sb-asset{display:flex;justify-content:space-between;align-items:baseline}
+.sb-verdict{font-size:54px;font-weight:800;line-height:1.1;margin:8px 0}
+.sb-buy{color:#4ADE80;font-weight:700}.sb-sell{color:#F87171;font-weight:700}.sb-wait{color:#A8B4C6;font-weight:700}
+.sb-dots{display:flex;gap:6px;align-items:center}.sb-dots i{width:10px;height:10px;border-radius:50%;background:#475569}.sb-dots i.on{background:#4ADE80}
+.sb-line{font-size:14px;margin-top:10px}.sb-waitline{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:14px}
+.sb-scroll{overflow-x:auto}.sb-grid{display:grid;grid-template-columns:100px repeat(4,1fr);gap:10px 6px;font-size:13px;min-width:460px}
+.sb-list{display:grid;grid-template-columns:56px 76px 56px 1fr;gap:6px 8px;font-size:14px}
+.sc-wrap{position:relative;width:100%;height:520px;background:#111827;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+#scChart{position:absolute;inset:0}
+.sc-ov{position:absolute;left:0;top:0;right:62px;bottom:28px;overflow:hidden;pointer-events:none}
+.sc-box{position:absolute;box-sizing:border-box;display:flex;font-size:13px;font-weight:700;padding:6px 10px}
+.sc-tp{background:rgba(34,197,94,.18);border:1px solid #22C55E;color:#4ADE80}
+.sc-sl{background:rgba(239,68,68,.18);border:1px solid #EF4444;color:#F87171}
+.sc-entry{position:absolute;height:0;border-top:1px dashed #F8FAFC;color:#F8FAFC;font-size:12px;font-weight:700}
+.sc-entry span{position:absolute;left:10px;bottom:3px}
+.sc-h{position:absolute;height:14px;cursor:ns-resize;pointer-events:auto}
+.sc-tiles{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;margin-top:12px;align-items:stretch}
+@media(max-width:700px){.sc-tiles{grid-template-columns:1fr 1fr}}
+.sc-tile{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.sc-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);z-index:2;text-align:center;padding:20px}
+</style>
 </head>
 <body>
 <div class="ticker"><div class="ticker-inner" id="tickerInner">Loading live prices... • XAUUSD • BTCUSD • EUR/USDT</div></div>
 <header>
   <div class="header-top">
-    <div class="brand"><h1>IAN PREDICTOR V2.7</h1><p>Multi-Page Macro Bias, Session & Execution Suite • XAUUSD & BTCUSD</p></div>
+    <div class="brand"><h1>Ikilo</h1><p>Multi-Page Macro Bias, Session & Execution Suite • XAUUSD & BTCUSD</p></div>
     <span class="feed-pill"><span id="feedDot" class="feed-dot"></span><span id="feedBadge">Loading...</span></span>
     <div id="clock">Loading countdown...</div>
   </div>
@@ -159,28 +185,9 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
     </div>
   </section>
   <section id="page-bot" class="page-view">
-    <div class="box">
-      <div class="box-head"><div><h2>IAN SIGNAL BOT — XAUUSD & BTCUSD DESK</h2><div class="sub">News surprise entries when active, plus normal-market BUY/SELL entries from closed candle EMA or range structure (either rule). Always confirm sweep or break + retest on MT5.</div></div>
-        <div class="row">
-          <select id="candleTfSelect" class="ctrl"><option value="15m">Normal Candles: M15</option><option value="1h">Normal Candles: H1</option></select>
-          <button class="pill-btn" id="botRefreshBtn">Refresh Signals</button>
-        </div>
-      </div>
-      <div class="bot-tabs" id="botTabs">
-        <button class="bot-tab" data-bot="NEWS">NEWS BOT</button><button class="bot-tab" data-bot="TREND">TREND BOT</button><button class="bot-tab" data-bot="SCALP">SCALP BOT</button><button class="bot-tab" data-bot="SESSION">SESSION BOT</button><button class="bot-tab" data-bot="FEAR">FEAR BOT</button><button class="bot-tab ai-active" data-bot="AI">CONFLUENCE BOT</button>
-      </div>
-      <div class="ai-box" id="aiBox">
-        <h3>🤖 CONFLUENCE BOT</h3>
-        <div class="ai-line" id="aiText">Loading rule-based analysis...</div>
-        <div class="ai-meta" id="aiMeta"></div>
-        <div class="row" style="margin-top:12px"><button class="pill-btn active" id="askAiBtn">Refresh Analysis</button><button class="pill-btn" id="aiExplainBtn">Explain This Signal</button></div>
-      </div>
-      <div class="row">
-        <button class="pill-btn active" data-bot-dir="ALL">ALL DIRECTIONS</button><button class="pill-btn" data-bot-dir="buy">BUY BIAS ONLY</button><button class="pill-btn" data-bot-dir="sell">SELL BIAS ONLY</button><span style="width:12px"></span>
-        <button class="pill-btn active" data-bot-pair-filter="ALL">XAU + BTC</button><button class="pill-btn" data-bot-pair-filter="XAUUSD">XAUUSD</button><button class="pill-btn" data-bot-pair-filter="BTCUSD">BTCUSD</button>
-      </div>
-    </div>
-    <div class="bot-grid" id="botPageGrid"></div>
+    <div class="sb-top"><h2 style="margin:0;color:var(--gold);font-size:18px">Signal Bot</h2>
+      <div class="row"><select id="candleTfSelect" class="ctrl"><option value="15m">M15</option><option value="1h">H1</option></select><button class="pill-btn" id="botRefreshBtn">Refresh</button></div></div>
+    <div id="sbRoot"></div>
   </section>
   <section id="page-charts" class="page-view">
     <div class="charts-layout">
@@ -228,6 +235,13 @@ canvas{width:100%;height:320px;background:#0B1220;border-radius:10px;display:blo
       <div class="box"><h3>Feed & Storage Diagnostics</h3><p class="sub" id="diagText">Checking feed status...</p><div class="row" style="margin:12px 0"><label class="sub" style="min-width:110px">Own Feed Proxy</label><input id="proxyInput" class="ctrl" style="flex:1" placeholder="https://your-worker.workers.dev/?url="></div><div class="row" style="margin-top:14px"><button id="forceSyncBtn" class="pill-btn">Refresh Calendar</button><button id="clearCacheBtn" class="pill-btn danger">Clear Feed Cache</button></div></div>
     </div>
   </section>
+<section id="page-sigchart" class="page-view">
+  <div class="box-head"><div class="row"><button class="pill-btn" id="scBack">‹ Signals</button><h2 id="scTitle" style="margin:0;color:var(--gold);font-size:18px">Signal chart</h2><span class="badge" id="scDir"></span></div>
+    <div class="row"><span class="sub">Reward : Risk</span><button class="pill-btn" data-rr="1.5">1:1.5</button><button class="pill-btn" data-rr="2">1:2</button><button class="pill-btn" data-rr="3">1:3</button><button class="pill-btn" id="scFull">Full TradingView</button></div></div>
+  <div class="sc-wrap"><div id="scChart"></div><div class="sc-ov" id="scOv"></div><div class="sc-empty" id="scEmpty">No signal selected. Open one from Signal Bot.</div></div>
+  <div class="sc-tiles" id="scTiles"></div>
+  <p class="sub" id="scNote"></p>
+</section>
 </main>
 <div id="toast" class="toast"></div>
 <button type="button" id="botFab" class="bot-fab"><span>Signal Bot</span><span class="bot-badge" id="botBadgeCount">0</span></button>
@@ -294,7 +308,7 @@ function predict(e,dt){const pr=profile(e.title);if(CURRENT_PRED==='NORMAL'){con
 function matches(e,pr,dt,today){if(SEARCH){const hay=`${e.date} ${e.time} ${fmtDT(dt,e.time)} ${e.currency} ${e.title} ${e.actual??''} ${e.forecast??''} ${e.previous??''} ${pr.txt} ${pr.strength}`.toLowerCase();if(!hay.includes(SEARCH))return false}if(CURRENT_PRED==='NEWS'&&!pr.diffTxt)return false;if(CURRENT_PRED==='NORMAL'&&(pr.profile.whip||pr.profile.rate||pr.profile.speech))return false;const ed=(dt&&!isSpecial(e.time))?getDateInTz(dt):e.date;if(CURRENT_FILTER==='ALL')return true;if(CURRENT_FILTER==='TODAY')return ed===today;if(['USD','EUR','GBP'].includes(CURRENT_FILTER))return e.currency===CURRENT_FILTER;if(CURRENT_FILTER==='STRONG')return pr.strength==='STRONG';if(CURRENT_FILTER==='UP')return pr.cls==='buy';if(CURRENT_FILTER==='DOWN')return pr.cls==='sell';return true}
 function badges(pr){let h='';if(pr.type==='NORMAL')h+=`<span class="badge tag-normal">NORMAL</span>`;if(pr.profile.rate)h+=`<span class="badge tag-rate">RATE</span>`;if(pr.profile.speech)h+=`<span class="badge tag-speech">SPEECH</span>`;if(pr.profile.whip)h+=`<span class="badge tag-whipsaw">WHIPSAW</span>`;h+=`<span class="badge strength-badge">${esc(pr.strength)}</span>`;return `<div class="badges">${h}</div>`}
 function card(e,pr,dt){return `<div class="card ${pr.cls}"><div class="top"><b>${esc(e.currency)} ${esc(e.title)}</b>${badges(pr)}</div><div class="time-note">Feed (ET): ${esc(e.date)} ${esc(e.time||'N/A')} • ${esc(fmtDT(dt,e.time))}</div><div class="meta">Actual: <b>${esc(e.actual??'-')}</b> | Forecast: ${esc(e.forecast??'-')} | Prev: ${esc(e.previous??'-')}</div>${actRow(e)}${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)} (Score: ${pr.score})</div>`:''}<div class="pred">${esc(pr.txt)}</div>${pr.profile.note?`<div class="risk-note"><b>Note:</b> ${esc(pr.profile.note)}</div>`:''}<div class="mode">${esc(pr.mode)}</div></div>`}
-function navigateTo(page){const valid=['calendar','bot','charts','backtest','sessions','settings'];if(!valid.includes(page))page='calendar';CURRENT_PAGE=page;if(location.hash!=='#'+page)try{history.replaceState(null,'','#'+page)}catch(_){location.hash='#'+page}document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page-view').forEach(v=>v.classList.toggle('active',v.id==='page-'+page));if(page==='charts'){renderTV();render()}if(page==='backtest'){renderBT()}if(page==='sessions'){renderSessionsPage()}if(page==='settings'){updateDiagnostics()}}
+function navigateTo(page){const valid=['calendar','bot','charts','backtest','sessions','settings','sigchart'];if(!valid.includes(page))page='calendar';CURRENT_PAGE=page;if(location.hash!=='#'+page)try{history.replaceState(null,'','#'+page)}catch(_){location.hash='#'+page}document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page-view').forEach(v=>v.classList.toggle('active',v.id==='page-'+page));if(page==='charts'){renderTV();render()}if(page==='backtest'){renderBT()}if(page==='sessions'){renderSessionsPage()}if(page==='settings'){updateDiagnostics()}}
 window.addEventListener('hashchange',()=>{const h=location.hash.replace('#','');if(h)navigateTo(h)});
 function calcEMA(values,period){if(!Array.isArray(values)||values.length<period)return null;const k=2/(period+1);let ema=values.slice(0,period).reduce((sum,v)=>sum+v,0)/period;for(let i=period;i<values.length;i++){ema=values[i]*k+ema*(1-k)}return ema}
 async function fetchStructureBias(symbol,interval='15m',lookback=6){
@@ -344,7 +358,6 @@ function buildNewsBotEntries(){
   const entries=[];
   items.forEach(({e,dt,pr})=>{
     const age=now-dt;
-    
     if(age<0||age>4*3600*1000)return;
     ['XAUUSD','BTCUSD'].forEach(pair=>{
       const flip=pair==='XAUUSD'&&pr.cls==='sell'&&(isFear(e.title)||fearActive());
@@ -379,9 +392,9 @@ function buildNormalMarketEntries(){
   return entries;
 }
 function buildBotEntries(){return [...buildNewsBotEntries(),...buildNormalMarketEntries()]}
-function renderBotCard(item,idx){const{e,pr,dt,pair,kind}=item;const label=pr.cls==='buy'?'BUY BIAS':pr.cls==='sell'?'SELL BIAS':'WAIT BIAS';const sourceTag=kind==='NEWS'?'NEWS':'NORMAL MARKET';const note=pr.fearFlip?`Safe-haven demand -> ${pair} Up`:pr.cls==='buy'?`Bias leans UP -> ${pair}`:pr.cls==='sell'?`Bias leans DOWN -> ${pair}`:(pr.note||'Wait for structure confirmation');return `<div class="bot-sig-item ${pr.cls}"><div class="bot-sig-top"><span>${esc(pair)} — ${esc(e.title)}</span><span class="bot-sig-pill">${label}</span></div><div style="color:#CBD5E1;margin-bottom:4px">${esc(pr.txt)}${pr.fearFlip?' (Fear Flip: Gold BUY)' : ''}</div><div class="sub">${esc(sourceTag)} • ${esc(fmtDT(dt,e.time))} • ${esc(pr.strength)} • ${esc(note)}</div>${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)}</div>`:''}<div class="bot-sig-actions"><button type="button" class="mini-btn" data-bot-copy="${idx}">Copy Signal</button><button type="button" class="mini-btn" data-bot-chart="${esc(pair)}">Open ${esc(pair)} Chart</button></div></div>`}
-function renderBot(){const newsCount=buildNewsBotEntries().length;const entries=buildBotEntries();CURRENT_BOT_ENTRIES=entries;const badgeTxt=newsCount>0?String(newsCount):String(entries.length);if(byId('botBadgeCount'))byId('botBadgeCount').textContent=badgeTxt;if(byId('navBotBadge'))byId('navBotBadge').textContent=badgeTxt;const drawerList=byId('botSignalList');if(drawerList){drawerList.innerHTML=entries.length?entries.slice(0,8).map((it,idx)=>renderBotCard(it,idx)).join(''):'<p class="sub">No BUY/SELL signals right now (waiting for closed-candle EMA/range alignment or USD news).</p>'}const filtered=entries.filter(it=>{if(BOT_DIR_FILTER!=='ALL'&&it.pr.cls!==BOT_DIR_FILTER)return false;if(BOT_PAIR_FILTER!=='ALL'&&it.pair!==BOT_PAIR_FILTER)return false;return true});const grid=byId('botPageGrid');if(grid){grid.innerHTML=filtered.length?filtered.map(it=>renderBotCard(it,entries.indexOf(it))).join(''):'<div class="box"><p class="sub" style="margin:0">No BUY/SELL entries match the active direction/pair filters right now. Check CONFLUENCE BOT above for structure & wait guidance.</p></div>'}}
-function handleBotAction(ev){const copyBtn=ev.target.closest('[data-bot-copy]');if(copyBtn){const item=CURRENT_BOT_ENTRIES[parseInt(copyBtn.dataset.botCopy,10)];if(!item)return;const txt=`${item.pair} ${item.pr.cls.toUpperCase()} BIAS - ${item.e.title} - ${fmtDT(item.dt,item.e.time)} - ${item.pr.strength} - ${item.pr.txt}`;navigator.clipboard?.writeText(txt).then(()=>{copyBtn.textContent='Copied!';setTimeout(()=>copyBtn.textContent='Copy Signal',1500);showToast('Copied signal to clipboard')}).catch(()=>showToast(txt));return}const chartBtn=ev.target.closest('[data-bot-chart]');if(chartBtn){const pair=chartBtn.dataset.botChart;TV_SYM=pair==='XAUUSD'?'OANDA:XAUUSD':'BINANCE:BTCUSDT';set(SK.SYM,TV_SYM);if(byId('tvSymbolSelect'))byId('tvSymbolSelect').value=TV_SYM;toggleBot(false);navigateTo('charts')}}
+function renderBotCard(item,idx){const{e,pr,dt,pair,kind}=item;const label=pr.cls==='buy'?'BUY BIAS':pr.cls==='sell'?'SELL BIAS':'WAIT BIAS';const sourceTag=kind==='NEWS'?'NEWS':'NORMAL MARKET';const note=pr.fearFlip?`Safe-haven demand -> ${pair} Up`:pr.cls==='buy'?`Bias leans UP -> ${pair}`:pr.cls==='sell'?`Bias leans DOWN -> ${pair}`:(pr.note||'Wait for structure confirmation');return `<div class="bot-sig-item ${pr.cls}"><div class="bot-sig-top"><span>${esc(pair)} — ${esc(e.title)}</span><span class="bot-sig-pill">${label}</span></div><div style="color:#CBD5E1;margin-bottom:4px">${esc(pr.txt)}${pr.fearFlip?' (Fear Flip: Gold BUY)' : ''}</div><div class="sub">${esc(sourceTag)} • ${esc(fmtDT(dt,e.time))} • ${esc(pr.strength)} • ${esc(note)}</div>${pr.diffTxt?`<div class="surprise-chip">${esc(pr.diffTxt)}</div>`:''}<div class="bot-sig-actions"><button type="button" class="mini-btn" data-bot-copy="${idx}">Copy Signal</button><button type="button" class="mini-btn" data-bot-chart="${esc(pair)}">View in chart</button></div></div>`}
+function renderBot(){renderBotPage();const newsCount=buildNewsBotEntries().length;const entries=buildBotEntries();CURRENT_BOT_ENTRIES=entries;const badgeTxt=newsCount>0?String(newsCount):String(entries.length);if(byId('botBadgeCount'))byId('botBadgeCount').textContent=badgeTxt;if(byId('navBotBadge'))byId('navBotBadge').textContent=badgeTxt;const drawerList=byId('botSignalList');if(drawerList){drawerList.innerHTML=entries.length?entries.slice(0,8).map((it,idx)=>renderBotCard(it,idx)).join(''):'<p class="sub">No BUY/SELL signals right now (waiting for closed-candle EMA/range alignment or USD news).</p>'}const filtered=entries.filter(it=>{if(BOT_DIR_FILTER!=='ALL'&&it.pr.cls!==BOT_DIR_FILTER)return false;if(BOT_PAIR_FILTER!=='ALL'&&it.pair!==BOT_PAIR_FILTER)return false;return true});const grid=byId('botPageGrid');if(grid){grid.innerHTML=filtered.length?filtered.map(it=>renderBotCard(it,entries.indexOf(it))).join(''):'<div class="box"><p class="sub" style="margin:0">No BUY/SELL entries match the active direction/pair filters right now. Check CONFLUENCE BOT above for structure & wait guidance.</p></div>'}}
+function handleBotAction(ev){const copyBtn=ev.target.closest('[data-bot-copy]');if(copyBtn){const item=CURRENT_BOT_ENTRIES[parseInt(copyBtn.dataset.botCopy,10)];if(!item)return;const txt=`${item.pair} ${item.pr.cls.toUpperCase()} BIAS - ${item.e.title} - ${fmtDT(item.dt,item.e.time)} - ${item.pr.strength} - ${item.pr.txt}`;navigator.clipboard?.writeText(txt).then(()=>{copyBtn.textContent='Copied!';setTimeout(()=>copyBtn.textContent='Copy Signal',1500);showToast('Copied signal to clipboard')}).catch(()=>showToast(txt));return}const chartBtn=ev.target.closest('[data-bot-chart]');if(chartBtn){const pair=chartBtn.dataset.botChart;const it0=CURRENT_BOT_ENTRIES[parseInt(chartBtn.parentElement.querySelector('[data-bot-copy]')?.dataset.botCopy,10)];if(it0&&(it0.pr.cls==='buy'||it0.pr.cls==='sell')){toggleBot(false);openSigChart(pair,it0.pr.cls);return}TV_SYM=pair==='XAUUSD'?'OANDA:XAUUSD':'BINANCE:BTCUSDT';set(SK.SYM,TV_SYM);if(byId('tvSymbolSelect'))byId('tvSymbolSelect').value=TV_SYM;toggleBot(false);navigateTo('charts')}}
 byId('botSignalList')?.addEventListener('click',handleBotAction);byId('botPageGrid')?.addEventListener('click',handleBotAction);
 function toggleBot(open){const d=byId('botDrawer');const fab=byId('botFab');if(!d||!fab)return;const willOpen=open!==undefined?open:!d.classList.contains('open');d.classList.toggle('open',willOpen);fab.setAttribute('aria-expanded',String(willOpen));if(willOpen)renderBot()}
 byId('botFab')?.addEventListener('click',()=>toggleBot());byId('botCloseBtn')?.addEventListener('click',()=>toggleBot(false));byId('openBotPageBtn')?.addEventListener('click',()=>{toggleBot(false);navigateTo('bot')});byId('botRefreshBtn')?.addEventListener('click',()=>{loadCandles(CANDLE_TF);renderBot();renderAI();showToast('Signals & candles refreshed')});
@@ -497,7 +510,7 @@ async function loadTicker(){
     LIVE_PRICES.XAUUSD=paxg?{price:parseFloat(paxg.lastPrice),pct:parseFloat(paxg.priceChangePercent)}:null;
     LIVE_PRICES.EURUSDT=eur?{price:parseFloat(eur.lastPrice),pct:parseFloat(eur.priceChangePercent)}:null;
     const fmt=o=>o?`${parseFloat(o.lastPrice).toLocaleString(undefined,{maximumFractionDigits:2})} <span class="${parseFloat(o.priceChangePercent)>=0?'up':'down'}">${parseFloat(o.priceChangePercent)>=0?'▲':'▼'} ${Math.abs(parseFloat(o.priceChangePercent)).toFixed(2)}%</span>`:'—';
-    const html=`<span><b>XAU (PAXG proxy):</b> ${fmt(paxg)}</span><span><b>BTCUSD:</b> ${fmt(btc)}</span><span><b>EUR/USDT (Bin):</b> ${fmt(eur)}</span><span style="color:#94A3B8">IAN PREDICTOR V2.7 • LIVE</span> `;
+    const html=`<span><b>XAU (PAXG proxy):</b> ${fmt(paxg)}</span><span><b>BTCUSD:</b> ${fmt(btc)}</span><span><b>EUR/USDT (Bin):</b> ${fmt(eur)}</span><span style="color:#94A3B8">Ikilo • LIVE</span> `;
     if(byId('tickerInner'))byId('tickerInner').innerHTML=html+html;
     renderBot();
     renderAI();
@@ -612,6 +625,120 @@ if(byId('fearModeSelect')){byId('fearModeSelect').value=FEAR_MODE;byId('fearMode
 if(byId('proxyInput')){byId('proxyInput').value=get('ian_proxy')||'';byId('proxyInput').addEventListener('change',ev=>{set('ian_proxy',ev.target.value.trim());try{localStorage.removeItem(SK.CACHE_M)}catch(_){}load();showToast('Feed proxy saved')})}
 window.addEventListener('resize',()=>{if(CURRENT_PAGE==='charts')render()});
 /* ===== end v2.7 additions ===== */
+function confluence(asset){
+  const s=getSess(new Date()),shut=asset==='XAUUSD'&&!goldMarketOpen();
+  const news=buildNewsBotEntries().filter(x=>x.pair===asset);
+  const nb=news.filter(x=>x.pr.cls==='buy').length,ns=news.filter(x=>x.pr.cls==='sell').length;
+  const nd=nb>ns?'BUY':ns>nb?'SELL':'FLAT';
+  const st=shut?null:LIVE_CANDLES[asset],tick=shut?null:LIVE_PRICES[asset],xau=asset==='XAUUSD';
+  const td=st&&st.cls!=='wait'?st.cls.toUpperCase():(tick?(tick.pct>=(xau?0.3:1)?'BUY':tick.pct<=(xau?-0.3:-1)?'SELL':'FLAT'):'FLAT');
+  const calm=!(fearActive()||(tick&&Math.abs(tick.pct)>=(xau?1.5:3.5)));
+  const bull=(nd==='BUY')+(td==='BUY'),bear=(nd==='SELL')+(td==='SELL'),lead=bull>bear?'BUY':bear>bull?'SELL':null,pts=Math.max(bull,bear);
+  let score=lead?pts:0;if(lead&&s.prime)score++;if(lead&&calm)score++;
+  const verdict=lead&&score>=2?lead:'WAIT';
+  const label=pts===2&&score>=3?'Strong':score>=2?'Moderate':score===1?'Early':'None';
+  const reason=shut?'Gold market closed.':pts===2?'News and trend agree.':lead?`Only ${nd===lead?'news':'trend'} leans ${lead==='BUY'?'up':'down'}.`:'Trend and news disagree or are flat.';
+  const wait=verdict==='WAIT'?'trend and news to line up':'pullback + M15 retest';
+  return{verdict,score,label,reason,wait,nd,td,prime:s.prime,calm,shut};
+}
+function sbDir(d){return d==='BUY'?'<span class="sb-buy">▲ Up</span>':d==='SELL'?'<span class="sb-sell">▼ Down</span>':'<span class="sb-wait">– None</span>'}
+function renderBotPage(){
+  const el=byId('sbRoot');if(!el)return;
+  const s=getSess(new Date()),R=['XAUUSD','BTCUSD'].map(a=>({a,c:confluence(a)}));
+  const cls={BUY:'sb-buy',SELL:'sb-sell',WAIT:'sb-wait'};
+  const cards=R.map(({a,c})=>`<div class="sb-card"><div class="sb-asset"><b>${a}</b><span class="sub">${a==='XAUUSD'?'Gold':'Bitcoin'}</span></div><div class="sb-verdict ${cls[c.verdict]}">${c.verdict}</div><div class="sb-dots">${[0,1,2,3].map(i=>`<i class="${i<c.score?'on':''}"></i>`).join('')}<span class="sub" style="margin-left:6px">${c.label} · ${c.score} of 4 agree</span></div><div class="sb-line">${esc(c.reason)}</div><div class="sb-waitline"><span class="sub">Wait for </span>${esc(c.wait)}</div>${c.verdict==='WAIT'?'':`<button class="pill-btn" style="margin-top:12px" data-sc="${a}|${c.verdict}">View in chart</button>`}</div>`).join('');
+  const grid=`<div class="sb-grid"><span class="sub">What agrees</span><span class="sub">News</span><span class="sub">Trend</span><span class="sub">Session</span><span class="sub">Calm</span>`+R.map(({a,c})=>`<b>${a}</b>${sbDir(c.nd)}${sbDir(c.td)}${c.prime?'<span class="sb-buy">✓ Prime</span>':'<span class="sb-wait">– Quiet</span>'}${c.calm?'<span class="sb-buy">✓ Calm</span>':'<span class="sb-sell">✗ Wild</span>'}`).join('')+'</div>';
+  const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:CURRENT_TZ==='local'?undefined:CURRENT_TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+  const rows=buildBotEntries().slice(0,5).map(it=>{const b=it.pr.cls==='buy';return `<span class="sub">${it.kind==='NORMAL'?'Now':fmt(it.dt)}</span><b>${it.pair}</b><b class="${b?'sb-buy':'sb-sell'}">${b?'BUY':'SELL'}</b><span class="sub">${it.kind==='NEWS'?'US news':'Trend'}</span>`}).join('');
+  el.innerHTML=`<div class="sb-cards">${cards}</div><div class="box"><div class="sb-scroll">${grid}</div></div><div class="box"><div class="sub" style="margin-bottom:8px">Latest signals</div>${rows?`<div class="sb-list">${rows}</div>`:'<div class="sub">None right now.</div>'}</div><div class="row"><span class="feed-pill">${esc(s.n)}${s.prime?' · prime time':''}</span><span class="feed-pill">Fear · ${fearActive()?'elevated':'calm'}</span></div>`;
+}
+
+/* ===== signal chart with TP/SL box ===== */
+const SC={chart:null,series:null,sig:null,L:null,c:[],lines:[],on:false,rr:parseFloat(get('ian_rr'))||2};
+const SC_SYM={XAUUSD:'PAXGUSDT',BTCUSD:'BTCUSDT'};
+const fp=p=>Number(p).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function scAtr(c,n=14){const t=c.slice(-n-1);let s=0;for(let i=1;i<t.length;i++)s+=Math.max(t[i].high-t[i].low,Math.abs(t[i].high-t[i-1].close),Math.abs(t[i].low-t[i-1].close));return s/(t.length-1)}
+function scLevels(c,dir,rr){
+  const last=c[c.length-1],atr=scAtr(c),buy=dir==='buy',prev=c.slice(-7,-1),buf=atr*0.25;
+  let sl=buy?Math.min(...prev.map(x=>x.low))-buf:Math.max(...prev.map(x=>x.high))+buf;
+  let risk=Math.abs(last.close-sl);if(risk<atr*0.5){risk=atr*0.5;sl=buy?last.close-risk:last.close+risk}
+  return{entry:last.close,sl,tp:buy?last.close+risk*rr:last.close-risk*rr,idx:c.length-1};
+}
+function scRR(){const L=SC.L;return Math.abs(L.tp-L.entry)/Math.max(1e-9,Math.abs(L.entry-L.sl))}
+function scLines(){
+  SC.lines.forEach(l=>SC.series.removePriceLine(l));
+  SC.lines=[['TP',SC.L.tp,'#22C55E'],['Entry',SC.L.entry,'#F8FAFC'],['SL',SC.L.sl,'#EF4444']].map(([t,p,col])=>SC.series.createPriceLine({price:p,color:col,lineVisible:false,axisLabelVisible:true,title:t}));
+}
+function scRefresh(){
+  const L=SC.L,buy=SC.sig.dir==='buy',rr=scRR(),dp=Math.abs(L.tp-L.entry),ds=Math.abs(L.entry-L.sl);
+  byId('scTp').textContent=`TP ${fp(L.tp)} · +${fp(dp)} · ${rr.toFixed(1)}R`;
+  byId('scSl').textContent=`SL ${fp(L.sl)} · −${fp(ds)} · 1R`;
+  byId('scTp').style.alignItems=buy?'flex-start':'flex-end';byId('scSl').style.alignItems=buy?'flex-end':'flex-start';
+  byId('scEnT').textContent=`Entry ${fp(L.entry)}`;
+  byId('scTitle').textContent=`${SC.sig.pair} · ${CANDLE_TF.toUpperCase()}`;
+  const d=byId('scDir');d.textContent=`${buy?'BUY':'SELL'} signal`;d.style.background=buy?'#22C55E':'#EF4444';d.style.color=buy?'#0B1220':'#fff';
+  byId('scTiles').innerHTML=`<div class="sc-tile"><div class="sub">Entry</div><b>${fp(L.entry)}</b></div><div class="sc-tile"><div class="sub">Stop loss</div><b style="color:#F87171">${fp(L.sl)}</b></div><div class="sc-tile"><div class="sub">Take profit</div><b style="color:#4ADE80">${fp(L.tp)}</b></div><div class="sc-tile"><div class="sub">Reward : Risk</div><b>1 : ${rr.toFixed(1)}</b></div><button class="pill-btn" id="scCopy">Copy levels</button>`;
+  byId('scNote').textContent=(SC.sig.pair==='XAUUSD'?'Gold levels use PAXG prices from Binance, which can differ from your broker XAUUSD by a few dollars — check on MT5. ':'')+'Stop loss sits just beyond the 6-bar range; take profit uses the Reward : Risk setting. Drag the TP or SL edge to adjust. Chart times follow your browser clock. Not financial advice.';
+  document.querySelectorAll('[data-rr]').forEach(b=>b.classList.toggle('active',Math.abs(parseFloat(b.dataset.rr)-rr)<0.05));
+  scLines();
+}
+function scPos(){
+  if(!SC.chart||!SC.L||!byId('page-sigchart').classList.contains('active'))return;
+  const L=SC.L,ts=SC.chart.timeScale(),x1=ts.logicalToCoordinate(L.idx),x2=ts.logicalToCoordinate(L.idx+40);
+  const ye=SC.series.priceToCoordinate(L.entry),yt=SC.series.priceToCoordinate(L.tp),ys=SC.series.priceToCoordinate(L.sl);
+  if([x1,x2,ye,yt,ys].some(v=>v==null))return;
+  const put=(id,top,h)=>{const e=byId(id);if(!e)return;e.style.top=top+'px';e.style.height=h+'px';e.style.left=x1+'px';e.style.width=Math.max(0,x2-x1)+'px'};
+  put('scTp',Math.min(ye,yt),Math.abs(yt-ye));put('scSl',Math.min(ye,ys),Math.abs(ys-ye));put('scEn',ye,0);put('scHtp',yt-7,14);put('scHsl',ys-7,14);
+}
+function scLoop(){scPos();requestAnimationFrame(scLoop)}
+function scDrag(id,key){
+  const h=byId(id);
+  h.addEventListener('pointerdown',ev=>{
+    ev.preventDefault();h.setPointerCapture(ev.pointerId);
+    const top=byId('scOv').getBoundingClientRect().top;
+    const mv=e=>{const p=SC.series.coordinateToPrice(e.clientY-top);if(p==null)return;const buy=SC.sig.dir==='buy',L=SC.L;
+      if(key==='tp'&&(buy?p>L.entry:p<L.entry))L.tp=p;
+      if(key==='sl'&&(buy?p<L.entry:p>L.entry))L.sl=p;
+      scRefresh()};
+    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);
+  });
+}
+function scBuild(){
+  const host=byId('scChart');
+  if(SC.chart){SC.chart.remove();SC.chart=null}
+  host.innerHTML='';
+  SC.chart=LightweightCharts.createChart(host,{autoSize:true,layout:{background:{color:'#111827'},textColor:'#A8B4C6'},grid:{vertLines:{color:'#1E293B'},horzLines:{color:'#1E293B'}},timeScale:{timeVisible:true,rightOffset:45,barSpacing:8,borderColor:'#334155'},rightPriceScale:{borderColor:'#334155'}});
+  SC.series=SC.chart.addCandlestickSeries({upColor:'#22C55E',downColor:'#EF4444',borderVisible:false,wickUpColor:'#22C55E',wickDownColor:'#EF4444',
+    autoscaleInfoProvider:orig=>{const b=orig();if(!b||!SC.L)return b;return{priceRange:{minValue:Math.min(b.priceRange.minValue,SC.L.sl,SC.L.tp),maxValue:Math.max(b.priceRange.maxValue,SC.L.sl,SC.L.tp)},margins:b.margins}}});
+  SC.series.setData(SC.c);
+  SC.L=scLevels(SC.c,SC.sig.dir,SC.rr);
+  byId('scOv').innerHTML='<div class="sc-box sc-tp" id="scTp"></div><div class="sc-box sc-sl" id="scSl"></div><div class="sc-entry" id="scEn"><span id="scEnT"></span></div><div class="sc-h" id="scHtp"></div><div class="sc-h" id="scHsl"></div>';
+  scDrag('scHtp','tp');scDrag('scHsl','sl');
+  SC.chart.timeScale().setVisibleLogicalRange({from:SC.c.length-90,to:SC.c.length+50});
+  scRefresh();
+  if(!SC.on){SC.on=true;requestAnimationFrame(scLoop)}
+}
+async function openSigChart(pair,dir){
+  SC.sig={pair,dir:String(dir).toLowerCase()};
+  navigateTo('sigchart');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.dataset.page==='bot'));
+  const em=byId('scEmpty');em.style.display='flex';em.textContent='Loading candles...';
+  try{
+    if(typeof LightweightCharts==='undefined')throw new Error('chart library did not load');
+    const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${SC_SYM[pair]}&interval=${CANDLE_TF}&limit=200`,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const off=-new Date().getTimezoneOffset()*60;
+    SC.c=(await r.json()).slice(0,-1).map(x=>({time:Math.floor(x[0]/1000)+off,open:+x[1],high:+x[2],low:+x[3],close:+x[4]}));
+    if(SC.c.length<30)throw new Error('not enough candles');
+    em.style.display='none';scBuild();
+  }catch(e){em.textContent='Could not open the chart ('+(e.message||e)+'). Use Full TradingView instead.'}
+}
+byId('scBack')?.addEventListener('click',()=>navigateTo('bot'));
+byId('scFull')?.addEventListener('click',()=>{const p=SC.sig?SC.sig.pair:'XAUUSD';TV_SYM=p==='XAUUSD'?'OANDA:XAUUSD':'BINANCE:BTCUSDT';set(SK.SYM,TV_SYM);if(byId('tvSymbolSelect'))byId('tvSymbolSelect').value=TV_SYM;navigateTo('charts')});
+document.querySelectorAll('[data-rr]').forEach(b=>b.addEventListener('click',()=>{SC.rr=parseFloat(b.dataset.rr);set('ian_rr',String(SC.rr));if(!SC.L)return;const L=SC.L,risk=Math.abs(L.entry-L.sl);L.tp=SC.sig.dir==='buy'?L.entry+risk*SC.rr:L.entry-risk*SC.rr;scRefresh()}));
+byId('scTiles')?.addEventListener('click',ev=>{if(!ev.target.closest('#scCopy')||!SC.L)return;const L=SC.L,t=`${SC.sig.pair} ${SC.sig.dir.toUpperCase()} ${CANDLE_TF} | Entry ${fp(L.entry)} | SL ${fp(L.sl)} | TP ${fp(L.tp)} | RR 1:${scRR().toFixed(1)}${SC.sig.pair==='XAUUSD'?' (PAXG prices)':''}`;navigator.clipboard?.writeText(t).then(()=>showToast('Levels copied')).catch(()=>showToast(t))});
+byId('sbRoot')?.addEventListener('click',ev=>{const b=ev.target.closest('[data-sc]');if(!b)return;const[p,d]=b.dataset.sc.split('|');openSigChart(p,d)});
 syncUI();renderSessionsPage();updateSessionLive();updateClock();renderBot();renderAI();updateDiagnostics();
 const initialHash=location.hash.replace('#','');if(initialHash)navigateTo(initialHash);
 load();loadTicker();loadCandles(CANDLE_TF);loadHeadlines();setInterval(loadHeadlines,600000);
